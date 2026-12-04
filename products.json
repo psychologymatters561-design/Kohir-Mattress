@@ -1,5 +1,5 @@
 {
-  "_readme": "Single source of truth for the Kohir site. Edit values here and the page updates on reload. Any value whose object carries \"confirm\": true is treated as unverified: prices show as 'Price on WhatsApp for your size' and the item appears on the Sameer checklist. To show cost per night on the price card, set a model's warrantyYears to {\"value\": 10, \"confirm\": false}.",
+  "_readme": "Single source of truth for the Kohir site. Edit values here and the page updates on reload. Any value whose object carries \"confirm\": true is treated as unverified: prices show as 'Price on WhatsApp for your size' and the item appears on the Sameer checklist. To show cost per night on the price card, set a model's warrantyYears to {\"value\": 10, \"confirm\": false}. v2: personas[].hero is the hero headline for ad links (?for=back etc). reviews holds REAL Google and Flipkart ratings and quotes only; the reviews section stays hidden while it is empty. terms.onlinePayment.live turns on Razorpay once KOHIR_CONFIG.razorpay is filled in. Any value with demo:true shows a Demo tag on the page.",
   "_updated": "2026-12-04",
   "business": {
     "name": "Kohir Mattresses",
@@ -48,14 +48,19 @@
     "cod": {
       "value": "Available in most parts of Hyderabad",
       "source": "kohirmattresses.in FAQ",
-      "confirm": false
+      "confirm": false,
+      "offeredOnSite": false,
+      "note": "Arjun, Dec 2026: the website sells prepaid only (no cash on delivery)."
     },
     "emi": {
       "partners": [
         "Bajaj Finserv"
       ],
       "source": "Bajaj Finserv lists Kohir (brief)",
-      "confirm": false
+      "confirm": false,
+      "months": 12,
+      "demo": true,
+      "note": "Monthly figure shown as price / months until Sameer confirms tenure and whether it is no-cost EMI."
     },
     "customSizeSurcharge": {
       "value": null,
@@ -98,6 +103,22 @@
       "value": "At the Uppal showroom and factory outlet",
       "source": "kohirmattresses.in FAQ",
       "confirm": false
+    },
+    "onlinePayment": {
+      "provider": "Razorpay",
+      "methods": [
+        "UPI",
+        "Cards",
+        "Netbanking",
+        "EMI"
+      ],
+      "live": false,
+      "note": "Goes live when Sameer's Razorpay account is approved and KOHIR_CONFIG.razorpay is filled in."
+    },
+    "callToConfirm": {
+      "value": "We call within a few hours of your order to confirm size, address and delivery date",
+      "confirm": true,
+      "demo": true
     }
   },
   "sizes": [
@@ -438,16 +459,18 @@
       "sub": "Firm zoned latex on a 95-density core. Made in Hyderabad, by the people who print the spec sheet.",
       "model": "blue-morning",
       "alt": "star-glory",
-      "why": "Seven latex zones push back under your hips, and a dense bonded core stops the sag that bends your spine at night."
+      "why": "Seven latex zones push back under your hips, and a dense bonded core stops the sag that bends your spine at night.",
+      "hero": "Wake up without the stiffness."
     },
     "parents": {
       "label": "For Amma and Papa",
       "short": "For parents",
       "headline": "Better mornings for Amma and Papa.",
-      "sub": "Delivered free to their door across Hyderabad and Secunderabad on most orders.",
+      "sub": "Pay online, give us their address, and it arrives at their door. Free across Hyderabad and Secunderabad on most orders.",
       "model": "blue-morning",
       "alt": "vitara",
-      "why": "Firm enough for an ageing back, with a softer Vitara if they find firm beds hard."
+      "why": "Firm enough for an ageing back, with a softer Vitara if they find firm beds hard.",
+      "hero": "Give Amma and Papa easier mornings."
     },
     "couple": {
       "label": "New home or wedding",
@@ -456,7 +479,8 @@
       "sub": "Ten inches of quiet. Turn over at 3 am and your partner barely notices.",
       "model": "softy",
       "alt": "blue-morning",
-      "why": "A plush top over a firm core. It feels premium on day one, and the core keeps you from rolling into the middle."
+      "why": "A plush top over a firm core. It feels premium on day one, and the core keeps you from rolling into the middle.",
+      "hero": "Start your new home on the right mattress."
     },
     "diwan": {
       "label": "Diwan or guest bed",
@@ -465,7 +489,22 @@
       "sub": "Send us the measurement. The factory cuts it to fit.",
       "model": "extreme",
       "alt": "vitara",
-      "why": "Six inches fits most diwan frames, and the dense core keeps the edge firm when people sit on it."
+      "why": "Six inches fits most diwan frames, and the dense core keeps the edge firm when people sit on it.",
+      "hero": "A diwan mattress, cut to your exact size."
     }
+  },
+  "reviews": {
+    "_note": "Real reviews only, copied word for word with the customer's name as shown publicly. Leave empty to hide the section.",
+    "google": {
+      "rating": null,
+      "count": null,
+      "url": null
+    },
+    "flipkart": {
+      "rating": null,
+      "count": null,
+      "url": null
+    },
+    "items": []
   }
 }

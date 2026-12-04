@@ -1,5 +1,6 @@
 /* Kohir Mattresses: page behaviour. Plain JS, no build step.
-   Data comes from products.json (inline copy for instant paint, fetched copy wins if it changed). */
+   Data comes from products.json (inline copy for instant paint, fetched copy wins if it changed).
+   The page is one funnel: hero, the dip, inside, your pick, quiz, price, buy (checkout), proof, close. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -12,6 +13,7 @@
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
+  var SITE = 'https://psychologymatters561-design.github.io/Kohir-Mattress/';
 
   /* ------------------------------------------------------------ data */
   var inlineEl = document.getElementById('kohir-data');
@@ -21,15 +23,12 @@
   var state = {
     persona: null, model: 'blue-morning', modelChosen: false,
     size: 'queen', sizeChosen: false, len: '', wid: '',
-    quiz: {}, explorerModel: 'blue-morning', layer: -1, lang: 'en'
+    quiz: {}, explorerModel: 'blue-morning', layer: -1, lang: 'en', gift: false
   };
 
   function model(id) { return DATA.models.filter(function (m) { return m.id === id; })[0]; }
-  function mat(k) {
-    if (k === 'cover') return { label: 'Quilted cover', short: 'Cover', density: null, color: '#F6EFE3', does: 'The quilted top you lie on. It holds the layers together and feels smooth to the touch.' };
-    return DATA.materials[k];
-  }
-  function visibleModels() { return DATA.models.filter(function (m) { return !m.hidden && m.layers; }); }
+  function mat(k) { return DATA.materials[k]; }
+  function visibleModels() { return DATA.models.filter(function (m) { return !m.hidden && m.layers && m.layers.length; }); }
   function explorerModels() { return visibleModels().filter(function (m) { return !m.layersConfirm; }); }
   function title(m) { return m.name + ' · ' + m.heightIn + ' in'; }
   function layersShort(m) { return m.layers.map(function (l) { return mat(l.m).short + ' ' + l.mm; }).join(' · ') + ' mm'; }
@@ -38,18 +37,27 @@
     if (!m || m.pricesConfirm || !m.prices || sizeFlagged(m, sid)) return null;
     return typeof m.prices[sid] === 'number' ? m.prices[sid] : null;
   }
+  function pricedSizes(m) { return DATA.sizes.filter(function (s) { return priceFor(m, s.id) !== null; }); }
   function priceRange(m) {
-    if (!m || m.pricesConfirm || !m.prices) return null;
-    var ids = DATA.sizes.map(function (s) { return s.id; }).filter(function (sid) { return priceFor(m, sid) !== null; });
+    var ids = m ? pricedSizes(m) : [];
     if (!ids.length) return null;
-    return { lo: priceFor(m, ids[0]), loName: sizeName(ids[0]), hi: priceFor(m, ids[ids.length - 1]), hiName: sizeName(ids[ids.length - 1]) };
+    var a = ids[0], b = ids[ids.length - 1];
+    return { lo: priceFor(m, a.id), loName: a.name, hi: priceFor(m, b.id), hiName: b.name };
   }
   function sizeName(sid) { var s = DATA.sizes.filter(function (x) { return x.id === sid; })[0]; return s ? s.name : 'Custom'; }
   function altText(m) { return 'Kohir ' + m.name + ' layers, top to bottom: ' + m.layers.map(function (l) { return mat(l.m).label + ' ' + l.mm + ' mm'; }).join(', '); }
   function setText(sel, txt) { $$(sel).forEach(function (el) { el.textContent = txt; }); }
+  function currentPrice() { return state.size === 'custom' ? null : priceFor(model(state.model), state.size); }
+  function emiFor(price) {
+    var e = DATA.terms.emi || {};
+    return price && e.months ? { per: Math.ceil(price / e.months), months: e.months, demo: !!(e.demo || e.confirm) } : null;
+  }
+  function demoTag() { var s = document.createElement('span'); s.className = 'demo'; s.textContent = 'Demo'; return s; }
 
   /* ------------------------------------------------------------ tracking */
   var CFG = window.KOHIR_CONFIG || {};
+  var RZP = CFG.razorpay || {};
+  var PAY_LIVE = !!(RZP.key && RZP.orderEndpoint);
   window.dataLayer = window.dataLayer || [];
   (function loadTags() {
     if (CFG.GA4_ID) {
@@ -69,19 +77,30 @@
       window.fbq('init', CFG.META_PIXEL_ID); window.fbq('track', 'PageView');
     }
   })();
-  var META_STD = { whatsapp_click: 'Contact', call_click: 'Contact', configurator_used: 'CustomizeProduct' };
-  function track(name, params) {
+  /* GA4 event name -> Meta standard event. Ecommerce events carry value and currency for both. */
+  var META_STD = {
+    whatsapp_click: 'Contact', call_click: 'Contact', configurator_used: 'CustomizeProduct',
+    begin_checkout: 'InitiateCheckout', add_payment_info: 'AddPaymentInfo', purchase: 'Purchase'
+  };
+  function track(name, params, meta) {
     params = params || {};
     window.dataLayer.push(Object.assign({ event: name }, params));
     if (window.gtag) window.gtag('event', name, params);
     if (window.fbq) {
-      if (META_STD[name]) window.fbq('track', META_STD[name], params);
-      window.fbq('trackCustom', name, params);
+      if (META_STD[name]) window.fbq('track', META_STD[name], meta || params);
+      else window.fbq('trackCustom', name, params);
     }
+  }
+  function ecom(m, sid, price) {
+    var sku = m.id + '_' + sid;
+    return {
+      ga: { currency: 'INR', value: price || 0, items: [{ item_id: sku, item_name: m.name, item_brand: 'Kohir Mattresses', item_category: 'Mattresses', item_variant: sizeName(sid), price: price || 0, quantity: 1 }] },
+      meta: { currency: 'INR', value: price || 0, content_ids: [sku], content_type: 'product', content_name: m.name + ' ' + sizeName(sid) }
+    };
   }
   window.kohirTrack = track;
 
-  /* ------------------------------------------------------------ WhatsApp */
+  /* ------------------------------------------------------------ WhatsApp (questions, custom sizes, demo orders) */
   var PERSONA_LINE = {
     back: 'my back, I wake up stiff', parents: 'my parents',
     couple: 'our new home', diwan: 'a diwan or guest bed'
@@ -92,48 +111,69 @@
     }
     return state.sizeChosen ? sizeName(state.size) : 'Not sure yet';
   }
-  function waText(kind, loc) {
-    var m = model(state.model);
-    var useModel = state.modelChosen || loc === 'configurator' || loc === 'quiz';
-    var lines;
-    if (kind === 'gift') {
-      lines = ['Hi Kohir Mattresses, I want to send a mattress to my parents.',
-        'Mattress: ' + (useModel && m ? title(m) : 'please suggest one'),
-        'Their area in Hyderabad: ', 'A good time to call them: '];
-    } else if (kind === 'review') {
-      lines = ['Hi Kohir Mattresses, I bought a mattress from you. Here is how I sleep on it now: '];
+  function waText(kind) {
+    var m = model(state.model), lines;
+    if (kind === 'size') {
+      lines = ['Hi Kohir Mattresses, I am not sure which size fits my bed. I will send a photo of the bed frame.',
+        'Mattress: ' + (state.modelChosen ? title(m) : 'not decided yet')];
+    } else if (kind === 'order' && CO.order) {
+      var o = CO.order;
+      lines = ['Hi Kohir Mattresses, I would like to order:',
+        'Mattress: ' + o.title, 'Size: ' + o.sizeName, 'Price: ' + fmt(o.price),
+        'Name: ' + o.name, 'Mobile: ' + o.phone, 'Address: ' + o.address + ', ' + o.pin];
+      if (o.gift) lines.push('Gift. Please call ' + (o.gname || 'them') + (o.gphone ? ' on ' + o.gphone : '') + ' before delivery.');
+      lines.push('Please send me the payment link.');
     } else {
-      lines = ['Hi Kohir Mattresses, I would like my size and price.',
-        'Mattress: ' + (useModel && m ? title(m) : 'not sure yet, please suggest one'),
-        'Bed size: ' + (loc === 'configurator' ? sizeLineForced() : sizeLine())];
+      lines = ['Hi Kohir Mattresses, I have a question before I order.',
+        'Mattress: ' + (state.modelChosen ? title(m) : 'not decided yet'),
+        'Bed size: ' + sizeLine()];
       if (state.persona) lines.push('It is for: ' + PERSONA_LINE[state.persona]);
     }
     lines.push('(Sent from your website)');
     return lines.join('\n');
   }
-  function sizeLineForced() { var was = state.sizeChosen; state.sizeChosen = true; var l = sizeLine(); state.sizeChosen = was; return l; }
+  function waHref(kind) { return 'https://wa.me/' + DATA.business.whatsapp + '?text=' + encodeURIComponent(waText(kind)); }
   function updateWA() {
     if (!DATA) return;
-    $$('[data-wa]').forEach(function (a) {
-      a.href = 'https://wa.me/' + DATA.business.whatsapp + '?text=' + encodeURIComponent(waText(a.getAttribute('data-wa'), a.getAttribute('data-loc')));
-    });
+    $$('[data-wa]').forEach(function (a) { a.href = waHref(a.getAttribute('data-wa')); });
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a');
     if (!a) return;
     if (a.hasAttribute('data-wa')) {
       track('whatsapp_click', { location: a.getAttribute('data-loc') || '', kind: a.getAttribute('data-wa'), model: state.modelChosen ? state.model : '', size: state.sizeChosen ? state.size : '', persona: state.persona || '' });
-      try { sessionStorage.setItem('kohir.contacted', '1'); } catch (er) {}
-      hideNudge();
     } else if (a.hasAttribute('data-call')) {
       track('call_click', { location: a.getAttribute('data-loc') || '' });
-      try { sessionStorage.setItem('kohir.contacted', '1'); } catch (er) {}
-    } else if (a.hasAttribute('data-directions')) {
-      track('directions_click', {});
     }
   });
 
-  /* ------------------------------------------------------------ persona + pick */
+  /* ------------------------------------------------------------ send to family (big purchases are family decisions) */
+  var SHARE_OPEN = {
+    parents: 'I am thinking of getting this mattress for Amma and Papa. What do you think?',
+    couple: 'What do you think of this mattress for our new home?',
+    diwan: 'Found a mattress cut to size for the diwan. What do you think?'
+  };
+  function shareText(where) {
+    var m = model(state.model), price = currentPrice();
+    var link = SITE + '?m=' + m.id + (state.size !== 'custom' ? '&s=' + state.size : '') + '&utm_source=family_share';
+    var lines = [where === 'done' ? 'I just ordered our new mattress from Kohir:' : (SHARE_OPEN[state.persona] || 'What do you think of this mattress for us?'),
+      'Kohir ' + title(m) + (state.size !== 'custom' ? ', ' + sizeName(state.size) : '') + (price ? ': ' + fmt(price) : ''),
+      'Inside: ' + m.layers.map(function (l) { return mat(l.m).short + ' ' + l.mm + ' mm (density ' + mat(l.m).density + ')'; }).join(', '),
+      'Made in Hyderabad. ' + link];
+    return { text: lines.join('\n'), url: link };
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-share]'); if (!b) return;
+    var s = shareText(b.getAttribute('data-share'));
+    track('share_family', { location: b.getAttribute('data-share'), model: state.model, size: state.size });
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      navigator.share({ text: s.text }).catch(function () {});
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(s.text), '_blank', 'noopener');
+    }
+  });
+
+  /* ------------------------------------------------------------ persona + pick + message-matched hero */
   function renderPick() {
     var P = state.persona && DATA.personas[state.persona];
     if (P) {
@@ -142,7 +182,7 @@
       setText('[data-persona-text="why"]', P.why);
       var eb = $('#pick-eyebrow'); if (eb) eb.textContent = 'Our honest pick · ' + P.short;
     }
-    var m = model(P ? P.model : state.model) || model('blue-morning');
+    var m = model(state.modelChosen ? state.model : (P ? P.model : state.model)) || model('blue-morning');
     setText('[data-model-text="notFor"]', m.notFor);
     setText('[data-model-text="range"]', m.range);
     setText('[data-model-text="title"]', title(m));
@@ -151,16 +191,23 @@
     setText('[data-model-text="from"]', r ? 'From ' + fmt(r.lo) + ' for a ' + r.loName.toLowerCase() : 'Price on WhatsApp for your size');
     $$('[data-model-img]').forEach(function (img) { img.src = m.image; img.alt = altText(m); });
   }
+  function setHeroLine(P) {
+    var h = $('#hero-h1'); if (!h || !P || !P.hero) return;
+    h.setAttribute('data-en', P.hero);
+    if (state.lang === 'en') h.textContent = P.hero;
+  }
   function applyPersona(id, opts) {
     opts = opts || {};
     var P = DATA.personas[id];
     if (!P) return;
     state.persona = id; root.setAttribute('data-persona', id);
-    state.model = P.model; state.modelChosen = true;
+    if (!opts.keepModel) { state.model = P.model; }
+    state.modelChosen = true;
     $$('[data-persona-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-persona-btn') === id)); });
+    if (opts.hero) setHeroLine(P);
     renderPick();
-    if (explorerModels().some(function (m) { return m.id === P.model; })) setExplorerModel(P.model);
-    setCfgModel(P.model);
+    if (explorerModels().some(function (m) { return m.id === state.model; })) setExplorerModel(state.model);
+    syncCfg();
     updateWA();
     store.set('kohir.persona', id);
     if (opts.track) track('persona_chosen', { persona: id });
@@ -170,11 +217,19 @@
     b.addEventListener('click', function () { applyPersona(b.getAttribute('data-persona-btn'), { track: true, scroll: true }); });
   });
 
-  /* ------------------------------------------------------------ explorer (lists + lazy 3D) */
-  var EX = { api: null, userDriven: false, loading: false };
+  /* ------------------------------------------------------------ inside: the printed spec sheet */
+  /* Marker positions (x %, y %) of each layer on its image, top layer first. */
+  var SPOTS = {
+    'assets/img/slab-blue-morning.webp': [[9.1, 20.1], [9.1, 36.3], [9.1, 51.8]],
+    'assets/img/slab-star-glory.webp': [[8.5, 20.2], [8.5, 36.6], [8.5, 52.5]],
+    'assets/img/slab-softy.webp': [[7.8, 19.6], [7.8, 34.9], [7.8, 49.9]],
+    'assets/img/slab-vitara.webp': [[9.9, 24.8], [9.9, 40.4], [9.9, 55.6]],
+    'assets/img/slab-extreme.webp': [[8.1, 20.1], [7.8, 36.2], [8.1, 51.8]]
+  };
   var tabsEl = $('#model-tabs'), layerList = $('#layer-list'), layerInfo = $('#layer-info');
-  var stage = $('#stage'), fallbackImg = $('#stage-fallback'), slider = $('#explode');
+  var stackImg = $('#stack-img'), spotsEl = $('#spots');
 
+  function stackSrc(m) { return m.stackImage || m.image; }
   function renderTabs() {
     if (!tabsEl) return;
     tabsEl.innerHTML = '';
@@ -187,15 +242,15 @@
       b.addEventListener('click', function () { setExplorerModel(m.id); track('explorer_model', { model: m.id }); });
       tabsEl.appendChild(b);
     });
-    tabsEl.addEventListener('keydown', function (e) {
-      var tabs = $$('[role=tab]', tabsEl), i = tabs.indexOf(document.activeElement);
-      if (i < 0) return;
-      var n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-      if (n === undefined) return;
-      e.preventDefault(); n = (n + tabs.length) % tabs.length;
-      tabs[n].focus(); tabs[n].click();
-    });
   }
+  if (tabsEl) tabsEl.addEventListener('keydown', function (e) {
+    var tabs = $$('[role=tab]', tabsEl), i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    var n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (n === undefined) return;
+    e.preventDefault(); n = (n + tabs.length) % tabs.length;
+    tabs[n].focus(); tabs[n].click();
+  });
   function setExplorerModel(id) {
     var m = model(id); if (!m || !tabsEl) return;
     state.explorerModel = id; state.layer = -1;
@@ -205,70 +260,63 @@
     });
     layerList.setAttribute('aria-labelledby', 'tab-' + id);
     renderLayerList(m);
-    fallbackImg.src = m.image; fallbackImg.alt = altText(m);
-    if (EX.api) EX.api.setModel(m);
+    var src = stackSrc(m);
+    if (stackImg.getAttribute('src') !== src) stackImg.src = src;
+    stackImg.alt = altText(m);
+    renderSpots(m);
     showLayerInfo(-1);
   }
-  function stackOf(m) { return [{ m: 'cover', mm: null }].concat(m.layers); }
   function renderLayerList(m) {
     layerList.innerHTML = '';
-    stackOf(m).forEach(function (L, i) {
+    m.layers.forEach(function (L, i) {
       var M = mat(L.m), li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.dataset.idx = i;
-      b.innerHTML = '<span class="sw" style="background:' + M.color + '"></span><span></span><span class="mono"></span>';
+      b.innerHTML = '<span class="sw"></span><span></span><span class="mono"></span>';
+      b.children[0].style.background = M.color;
       b.children[1].textContent = M.label;
-      b.children[2].textContent = M.density ? 'density ' + M.density + (L.mm ? ' · ' + L.mm + ' mm' : '') : 'top';
-      b.addEventListener('click', function () { selectLayer(state.layer === i ? -1 : i, true); });
+      b.children[2].textContent = 'density ' + M.density + ' · ' + L.mm + ' mm';
+      b.addEventListener('click', function () { selectLayer(state.layer === i ? -1 : i); });
+      b.addEventListener('mouseenter', function () { hoverSpot(i); });
+      b.addEventListener('mouseleave', function () { hoverSpot(-1); });
       li.appendChild(b); layerList.appendChild(li);
     });
   }
+  function renderSpots(m) {
+    if (!spotsEl) return;
+    spotsEl.innerHTML = '';
+    var pos = m.stackSpots || SPOTS[stackSrc(m)];
+    if (!pos) return;
+    pos.forEach(function (p, i) {
+      var s = document.createElement('span');
+      s.className = 'spot'; s.style.left = p[0] + '%'; s.style.top = p[1] + '%'; s.dataset.idx = i;
+      s.innerHTML = '<i></i><b></b>';
+      s.lastChild.textContent = mat(m.layers[i].m).short + ' · ' + mat(m.layers[i].m).density;
+      s.addEventListener('click', function () { selectLayer(state.layer === i ? -1 : i); });
+      spotsEl.appendChild(s);
+    });
+  }
+  function hoverSpot(i) { $$('.spot', spotsEl).forEach(function (s) { s.classList.toggle('is-hover', +s.dataset.idx === i); }); }
   function showLayerInfo(i) {
     var m = model(state.explorerModel), meta = $('.layer-info__meta', layerInfo), txt = $('.layer-info__text', layerInfo);
     if (i < 0) {
       meta.textContent = 'Tap a layer';
-      txt.textContent = 'Every layer shows its density. Higher density means more foam packed into the same space.';
+      txt.textContent = 'Density is how much foam is packed into the same space. Higher density holds its shape longer.';
       return;
     }
-    var L = stackOf(m)[i], M = mat(L.m);
-    meta.textContent = i === 0 ? 'Top · ' + M.label : 'Layer 0' + i + ' · ' + M.label + ' · density ' + M.density + ' · ' + L.mm + ' mm';
+    var L = m.layers[i], M = mat(L.m);
+    meta.textContent = 'Layer 0' + (i + 1) + ' · ' + M.label + ' · density ' + M.density + ' · ' + L.mm + ' mm';
     txt.textContent = M.does;
   }
-  function selectLayer(i, fromList) {
+  function selectLayer(i) {
     state.layer = i;
     $$('button', layerList).forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.idx === i)); });
+    $$('.spot', spotsEl).forEach(function (s) { s.classList.toggle('is-on', +s.dataset.idx === i); });
     showLayerInfo(i);
-    if (EX.api && fromList) EX.api.select(i);
     if (i >= 0) track('layer_tapped', { model: state.explorerModel, layer: i });
   }
-  function webglOK() {
-    try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
-  }
-  function loadExplorer() {
-    if (EX.loading || EX.api) return;
-    EX.loading = true;
-    if (!webglOK() || location.protocol === 'file:') { degradeExplorer(); return; }
-    import(new URL('assets/js/explorer.js', document.baseURI).href).then(function (mod) {
-      EX.api = mod.mountExplorer(stage, {
-        onSelect: function (i) { selectLayer(i, false); if (i >= 0) EX.userDriven = true; }
-      });
-      EX.api.setModel(model(state.explorerModel));
-      EX.api.setExplode(slider.value / 100);
-      stage.classList.add('is-3d');
-      stage.addEventListener('explode', function (e) { EX.userDriven = true; slider.value = Math.round(e.detail * 100); });
-    }).catch(degradeExplorer);
-  }
-  function degradeExplorer() {
-    var lab = slider && slider.closest('label'); if (lab) lab.hidden = true;
-    var hint = $('.stage__hint', stage); if (hint) hint.hidden = true;
-  }
-  if (slider) slider.addEventListener('input', function () { EX.userDriven = true; if (EX.api) EX.api.setExplode(slider.value / 100); });
-  if (stage && 'IntersectionObserver' in window) {
-    var exIO = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { loadExplorer(); exIO.disconnect(); } }, { rootMargin: '600px 0px' });
-    exIO.observe(stage);
-  } else if (stage) loadExplorer();
 
   /* ------------------------------------------------------------ quiz */
-  var quizForm = $('#quiz'), quizResult = $('#quiz-result');
+  var quizForm = $('#quiz'), quizResult = $('#quiz-result'), quizFill = $('#quiz-fill');
   function quizPick(a) {
     var id;
     if (a.feel === 'firm') id = (a.pain === 'no' && a.pos !== 'back') ? 'star-glory' : 'blue-morning';
@@ -306,12 +354,14 @@
     paintQuizSteps();
   }
   function paintQuizSteps() {
-    var firstOpen = true;
+    var firstOpen = true, done = 0;
     $$('.quiz__step', quizForm).forEach(function (s) {
-      var done = !!$('[aria-pressed=true]', s);
-      s.classList.toggle('is-later', !done && !firstOpen);
-      if (!done) firstOpen = false;
+      var d = !!$('[aria-pressed=true]', s);
+      if (d) done++;
+      s.classList.toggle('is-later', !d && !firstOpen);
+      if (!d) firstOpen = false;
     });
+    if (quizFill) quizFill.style.transform = 'scaleX(' + (done / 3).toFixed(3) + ')';
   }
   function showQuizResult() {
     var r = quizPick(state.quiz), m = model(r.id);
@@ -319,10 +369,10 @@
     $('#quiz-name').textContent = title(m);
     $('#quiz-why').textContent = r.why;
     var pr = priceRange(m);
-    $('#quiz-price').textContent = pr ? pr.loName + ' ' + fmt(pr.lo) + ' to ' + pr.hiName + ' ' + fmt(pr.hi) + '. Your exact size on WhatsApp.' : 'Price for your size on WhatsApp.';
+    $('#quiz-price').textContent = pr ? pr.loName + ' ' + fmt(pr.lo) + ' to ' + pr.hiName + ' ' + fmt(pr.hi) + '.' : 'Price for your size on WhatsApp.';
     var img = $('#quiz-img'); img.src = m.image; img.alt = altText(m);
     quizResult.hidden = false;
-    setCfgModel(r.id);
+    syncCfg(); renderPick();
     if (explorerModels().some(function (x) { return x.id === r.id; })) setExplorerModel(r.id);
     updateWA();
     track('quiz_completed', { model: r.id, pos: state.quiz.pos, pain: state.quiz.pain, feel: state.quiz.feel });
@@ -337,7 +387,7 @@
     var first = $('button[data-q]', quizForm); scrollToEl(quizForm, -140, function () { first.focus({ preventScroll: true }); });
   });
 
-  /* ------------------------------------------------------------ configurator */
+  /* ------------------------------------------------------------ configurator: your mattress, your price */
   var cfgModels = $('#cfg-models'), cfgSizes = $('#cfg-sizes'), cfgCustom = $('#cfg-custom');
   var FEEL = { firm: 'firm', 'medium-soft': 'soft top', soft: 'plush' };
   function chip(name, value, label, small) {
@@ -356,25 +406,34 @@
     syncCfg();
   }
   function syncCfg() {
+    if (!cfgModels) return;
     $$('input[name=cfg-model]', cfgModels).forEach(function (i) { i.checked = i.value === state.model; });
     $$('input[name=cfg-size]', cfgSizes).forEach(function (i) { i.checked = i.value === state.size; });
     cfgCustom.hidden = state.size !== 'custom';
-    var m = model(state.model), price = state.size === 'custom' ? null : priceFor(m, state.size);
+    var m = model(state.model), price = currentPrice();
+    $('#cfg-own').textContent = 'Your ' + m.name.replace(/^Ortho /, '');
     $('#cfg-title').textContent = title(m);
     $('#cfg-size-label').textContent = state.size === 'custom' ? (state.len && state.wid ? 'Custom · ' + state.len + ' × ' + state.wid + ' in' : 'Custom size') : sizeName(state.size);
     var out = $('#cfg-price');
-    out.textContent = price !== null ? fmt(price) : (state.size === 'custom' ? 'Custom sizes are priced on WhatsApp' : 'Price on WhatsApp for your size');
+    out.textContent = price !== null ? fmt(price) : (state.size === 'custom' ? 'Custom sizes are priced on WhatsApp' : 'Price on WhatsApp for this size');
     out.classList.toggle('is-ask', price === null);
     var img = $('#cfg-img'); img.src = m.image; img.alt = altText(m);
+    /* EMI per month: shown with a Demo tag until Sameer confirms the tenure. */
+    var emi = $('#cfg-emi'), E = emiFor(price);
+    emi.hidden = !E;
+    if (E) { emi.textContent = 'or ' + fmt(E.per) + '/month with EMI over ' + E.months + ' months '; if (E.demo) emi.appendChild(demoTag()); }
     /* Cost per night only when this model's warranty years are confirmed in products.json. */
     var night = $('#cfg-night'), wy = m.warrantyYears || {};
-    if (night) {
-      var show = price !== null && wy.value && !wy.confirm;
-      night.hidden = !show;
-      if (show) night.textContent = 'About ' + fmt(Math.round(price / (wy.value * 365))) + ' a night over its ' + wy.value + '-year warranty';
-    }
+    var showNight = price !== null && wy.value && !wy.confirm;
+    night.hidden = !showNight;
+    if (showNight) night.textContent = 'About ' + fmt(Math.round(price / (wy.value * 365))) + ' a night over its ' + wy.value + '-year warranty';
+    /* Buy online when the price is known; otherwise the honest route is WhatsApp. */
+    $('#buy-btn').hidden = price === null;
+    $('#ask-btn').hidden = price !== null;
+    var sub = price !== null ? fmt(price) + ' · secure online payment' : 'Choose your size first';
+    $('#buy-sub').textContent = sub;
+    $$('[data-buy-sub]').forEach(function (s) { s.textContent = price !== null ? (s.closest('.dock') ? fmt(price) : sub) : 'Choose your size'; });
   }
-  function setCfgModel(id) { if (!model(id) || model(id).hidden) return; state.model = id; if (cfgModels) syncCfg(); }
   var cfgTimer = 0;
   function cfgChanged() {
     syncCfg(); updateWA();
@@ -382,7 +441,7 @@
     cfgTimer = setTimeout(function () { track('configurator_used', { model: state.model, size: state.size }); }, 700);
   }
   if (cfgModels) {
-    cfgModels.addEventListener('change', function (e) { state.model = e.target.value; state.modelChosen = true; cfgChanged(); });
+    cfgModels.addEventListener('change', function (e) { state.model = e.target.value; state.modelChosen = true; cfgChanged(); renderPick(); });
     cfgSizes.addEventListener('change', function (e) {
       state.size = e.target.value; state.sizeChosen = true; cfgChanged();
       if (state.size === 'custom') $('#cfg-len').focus();
@@ -395,60 +454,213 @@
     });
   }
 
-  /* ------------------------------------------------------------ spec cards */
-  function renderSpecs() {
-    var ul = $('#spec-cards'); if (!ul) return;
-    ul.innerHTML = '';
-    var seen = {};
-    explorerModels().forEach(function (m) {
-      if (seen[m.image]) return; seen[m.image] = 1;
-      var li = document.createElement('li'); li.className = 'spec';
-      li.innerHTML = '<img width="337" height="391" loading="lazy" decoding="async"><strong></strong><span class="mono"></span><span class="mono"></span>';
-      li.children[0].src = m.image; li.children[0].alt = altText(m);
-      li.children[1].textContent = title(m);
-      li.children[2].textContent = layersShort(m);
-      li.children[3].textContent = 'Density ' + m.layers.map(function (l) { return mat(l.m).short.toLowerCase() + ' ' + mat(l.m).density; }).join(' · ');
+  /* ------------------------------------------------------------ reviews: real ones only */
+  function renderReviews() {
+    var R = DATA.reviews || {}, sec = $('#reviews'); if (!sec) return;
+    var cards = [['google', 'Google'], ['flipkart', 'Flipkart']].filter(function (k) { return R[k[0]] && R[k[0]].rating; });
+    var items = (R.items || []).filter(function (r) { return r && r.text && r.name; });
+    var has = cards.length > 0 || items.length > 0;
+    sec.hidden = !has;
+    $$('[data-needs="reviews"]').forEach(function (el) { el.hidden = !has; });
+    if (!has) return;
+    var top = cards.slice().sort(function (a, b) { return (R[b[0]].count || 0) - (R[a[0]].count || 0); })[0];
+    var tr = $('#trust-rating');
+    if (tr && top) tr.textContent = R[top[0]].rating + ' on ' + top[1] + (R[top[0]].count ? ' (' + R[top[0]].count + ' reviews)' : '');
+    var box = $('#ratings'); box.innerHTML = '';
+    cards.forEach(function (k) {
+      var c = R[k[0]], el = document.createElement(c.url ? 'a' : 'div');
+      el.className = 'rating';
+      if (c.url) { el.href = c.url; el.target = '_blank'; el.rel = 'noopener'; }
+      el.innerHTML = '<span class="rating__num"></span><span class="rating__stars" aria-hidden="true"></span><span class="rating__src"></span>';
+      el.children[0].textContent = c.rating;
+      el.children[1].style.setProperty('--r', c.rating);
+      el.children[2].textContent = (c.count ? c.count + ' reviews on ' : 'on ') + k[1] + (c.url ? ' ↗' : '');
+      el.setAttribute('aria-label', 'Rated ' + c.rating + ' out of 5' + (c.count ? ' from ' + c.count + ' reviews' : '') + ' on ' + k[1] + (c.url ? ', opens ' + k[1] : ''));
+      box.appendChild(el);
+    });
+    var ul = $('#review-list'); ul.innerHTML = '';
+    items.forEach(function (r) {
+      var li = document.createElement('li'); li.className = 'rev';
+      li.innerHTML = '<blockquote><p></p></blockquote><p class="rev__who"><strong></strong><span></span></p>';
+      li.querySelector('blockquote p').textContent = r.text;
+      li.querySelector('strong').textContent = r.name;
+      li.querySelector('.rev__who span').textContent = [r.area, r.source].filter(Boolean).join(' · ');
       ul.appendChild(li);
     });
   }
+
+  /* ------------------------------------------------------------ checkout: Make it mine */
+  var co = $('#checkout'), coForm = $('#co-form'), coSize = $('#co-size');
+  var CO = { order: null, from: '' };
+  function coStep(name) {
+    ['form', 'demo', 'done'].forEach(function (n) { $('#co-' + n + '-step').hidden = n !== name; });
+  }
+  function coSync() {
+    var m = model(state.model), price = currentPrice();
+    $('#co-img').src = m.image; $('#co-img').alt = altText(m);
+    $('#co-title').textContent = title(m);
+    $('#co-price').textContent = price !== null ? fmt(price) : '';
+    var E = emiFor(price), ce = $('#co-emi');
+    ce.hidden = !E;
+    if (E) { ce.textContent = 'or ' + fmt(E.per) + '/month with EMI '; if (E.demo) ce.appendChild(demoTag()); }
+    $('#co-pay').textContent = 'Pay ' + fmt(price) + ' securely';
+    $('#co-demo-tag').hidden = PAY_LIVE;
+  }
+  function openCheckout(from) {
+    var m = model(state.model);
+    if (state.size === 'custom' || priceFor(m, state.size) === null) {
+      var ok = pricedSizes(m);
+      if (state.size === 'custom' || !ok.length) { scrollToEl($('#price')); return; }
+      state.size = ok.filter(function (s) { return s.id === 'queen'; }).length ? 'queen' : ok[0].id;
+    }
+    CO.from = from;
+    if (from === 'gift') state.gift = true;
+    coSize.innerHTML = '';
+    pricedSizes(m).forEach(function (s) {
+      var o = document.createElement('option'); o.value = s.id; o.textContent = s.name + ' · ' + fmt(priceFor(m, s.id));
+      o.selected = s.id === state.size; coSize.appendChild(o);
+    });
+    $('#co-gift').checked = state.gift;
+    $('#co-gift-fs').hidden = !state.gift;
+    $('#co-err').textContent = '';
+    coSync(); coStep('form');
+    if (co.showModal) { if (!co.open) co.showModal(); } else co.setAttribute('open', '');
+    root.classList.add('co-open');
+    var price = currentPrice(), E = ecom(m, state.size, price);
+    track('begin_checkout', Object.assign({ location: from }, E.ga), E.meta);
+  }
+  function closeCheckout() {
+    if (co.close && co.open) co.close(); else co.removeAttribute('open');
+  }
+  if (co) {
+    co.addEventListener('close', function () { root.classList.remove('co-open'); requestShell(); });
+    co.addEventListener('click', function (e) {
+      if (e.target === co) closeCheckout();
+      if (e.target.closest('[data-co-close]')) closeCheckout();
+      if (e.target.closest('[data-co-back]')) { coStep('form'); }
+      if (e.target.closest('[data-co-preview]')) { showDone(CO.order, null); }
+    });
+    coSize.addEventListener('change', function () { state.size = coSize.value; state.sizeChosen = true; syncCfg(); coSync(); updateWA(); });
+    $('#co-gift').addEventListener('change', function (e) { state.gift = e.target.checked; $('#co-gift-fs').hidden = !state.gift; });
+    coForm.addEventListener('input', function (e) {
+      if (e.target.name === 'phone' || e.target.name === 'gphone' || e.target.name === 'pin') e.target.value = e.target.value.replace(/\D/g, '');
+      if (e.target.name === 'pin') pinNote(e.target.value);
+      e.target.removeAttribute('aria-invalid');
+    });
+    coForm.addEventListener('submit', function (e) { e.preventDefault(); submitOrder(); });
+  }
+  function pinNote(v) {
+    var n = $('#co-pin-note');
+    if (v.length < 6) { n.textContent = ''; return; }
+    n.textContent = /^50[0-2]/.test(v)
+      ? 'Free delivery to ' + v + ' on most orders. We confirm the date on a call.'
+      : 'We deliver free across Hyderabad and Secunderabad on most orders. For ' + v + ', we confirm delivery with you on a call before your order is final.';
+  }
+  function fieldErr(name, msg) {
+    var f = coForm.elements[name]; f.setAttribute('aria-invalid', 'true');
+    $('#co-err').textContent = msg; f.focus();
+    return false;
+  }
+  function submitOrder() {
+    var f = coForm.elements, v = function (n) { return (f[n].value || '').trim(); };
+    if (v('name').length < 2) return fieldErr('name', 'Please add your full name.');
+    if (!/^[6-9]\d{9}$/.test(v('phone'))) return fieldErr('phone', 'Please check your mobile number. It should be 10 digits.');
+    if (v('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) return fieldErr('email', 'Please check your email, or leave it empty.');
+    if (v('address').length < 8) return fieldErr('address', 'Please add your full address: house or flat, street and area.');
+    if (!/^\d{6}$/.test(v('pin'))) return fieldErr('pin', 'Please add your 6-digit pincode.');
+    if (state.gift && v('gphone') && !/^[6-9]\d{9}$/.test(v('gphone'))) return fieldErr('gphone', 'Please check their mobile number, or leave it empty.');
+    $('#co-err').textContent = '';
+    var m = model(state.model), price = currentPrice();
+    CO.order = {
+      model: m.id, title: title(m), size: state.size, sizeName: sizeName(state.size), price: price,
+      name: v('name'), phone: v('phone'), email: v('email'), address: v('address'), pin: v('pin'),
+      gift: state.gift, gname: state.gift ? v('gname') : '', gphone: state.gift ? v('gphone') : ''
+    };
+    var E = ecom(m, state.size, price);
+    track('add_payment_info', Object.assign({ payment_type: PAY_LIVE ? 'razorpay' : 'demo' }, E.ga), E.meta);
+    if (PAY_LIVE) payLive(CO.order); else showDemo();
+  }
+  function showDemo() {
+    $('#co-demo-wa').href = waHref('order');
+    coStep('demo');
+    $('#co-demo-h').focus();
+  }
+  function payLive(o) {
+    var btn = $('#co-pay'); btn.disabled = true; btn.textContent = 'Opening secure payment…';
+    var notes = { model: o.model, size: o.size, address: o.address + ', ' + o.pin, gift: o.gift ? 'yes' : 'no', gift_contact: o.gift ? (o.gname + ' ' + o.gphone).trim() : '' };
+    loadScript('https://checkout.razorpay.com/v1/checkout.js').then(function () {
+      return fetch(RZP.orderEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: o.model, size: o.size, notes: notes }) });
+    }).then(function (r) { if (!r.ok) throw new Error('order'); return r.json(); }).then(function (ord) {
+      /* Our dialog sits in the top layer, so it steps aside while Razorpay's window is open. */
+      closeCheckout();
+      var rz = new window.Razorpay({
+        key: RZP.key, order_id: ord.id, amount: ord.amount, currency: 'INR',
+        name: 'Kohir Mattresses', description: o.title + ' · ' + o.sizeName, image: SITE + 'assets/img/logo-512.png',
+        prefill: { name: o.name, email: o.email, contact: '+91' + o.phone }, notes: notes, theme: { color: '#145638' },
+        handler: function (res) { reopen(); showDone(o, res.razorpay_payment_id); },
+        modal: { ondismiss: function () { reopen(); coStep('form'); } }
+      });
+      rz.on('payment.failed', function () { reopen(); coStep('form'); $('#co-err').textContent = 'The payment did not go through. Please try again, or choose another way to pay.'; });
+      rz.open();
+    }).catch(function () {
+      $('#co-err').textContent = 'We could not start the payment. Check your connection and try again, or send your order on WhatsApp.';
+    }).then(function () { btn.disabled = false; coSync(); });
+  }
+  function reopen() { if (co.showModal && !co.open) co.showModal(); root.classList.add('co-open'); }
+  function showDone(o, paymentId) {
+    o = o || { title: title(model(state.model)), sizeName: sizeName(state.size), price: currentPrice() };
+    $('#co-done-line').textContent = 'Your ' + o.title + ', ' + o.sizeName + ', is booked.' + (paymentId ? ' Payment ID ' + paymentId + '.' : '');
+    coStep('done');
+    $('#co-done-h').focus();
+    if (paymentId) {
+      var E = ecom(model(o.model), o.size, o.price);
+      track('purchase', Object.assign({ transaction_id: paymentId }, E.ga), E.meta);
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-buy]'); if (!b) return;
+    openCheckout(b.getAttribute('data-buy'));
+  });
 
   /* ------------------------------------------------------------ language for headings */
   var I18N = {
     te: {
       tagline: 'ప్రతి ఉదయం, ఒక తాజా ఉదయం.',
-      h1: 'లోపల ఏముందో చూపించే హైదరాబాద్ పరుపుల ఫ్యాక్టరీ.',
+      h1: 'ఒళ్ళు బిగుసుకుపోకుండా మేల్కొనండి.',
       who: 'ఇది ఎవరి కోసం?',
       p_back: 'ప్రతి ఉదయం నాకు వెన్నునొప్పి',
       p_parents: 'అమ్మ నాన్నల కోసం',
       p_couple: 'కొత్త ఇల్లు లేదా పెళ్లి',
       p_diwan: 'దివాన్ లేదా అతిథుల మంచం',
-      cta: 'నా సైజ్, ధర WhatsAppలో పొందండి',
-      inside_h: 'విప్పి చూడండి.',
+      cta: 'నా సొంతం చేసుకుంటా',
+      dip_h: 'ఆ గుంట మీకు తెలుసు.',
+      inside_h: 'లోపల ఏముందో, మీరు ఎలా మేల్కొంటారో అదే నిర్ణయిస్తుంది.',
       find_h: '3 ట్యాప్‌లలో మీ పరుపును కనుగొనండి.',
       price_h: 'మీ సైజ్, మీ ధర.',
-      factory_h: 'వచ్చి మీరే నొక్కి చూడండి.',
-      proof_h: 'మాకు రివ్యూ ఇచ్చే మొదటి 100 హైదరాబాద్ ఇళ్లలో మీరూ ఒకరవ్వండి.',
+      reviews_h: 'హైదరాబాద్ ఇళ్లు ఏమంటున్నాయి.',
+      how_h: 'ఆన్‌లైన్‌లో ఆర్డర్. మా ఫ్యాక్టరీలో తయారీ. మీ ఇంటి వద్దకే డెలివరీ.',
       parents_h: 'మీ తల్లిదండ్రులకు పంపండి. ముందుగా వారికి మేమే ఫోన్ చేస్తాం.',
       faq_h: 'కొనే ముందు అందరూ అడిగే ప్రశ్నలు.',
-      final_h: 'మీ మంచం సైజ్ చెప్పండి. మీ ధర WhatsAppలో పొందండి.'
+      final_h: 'ఆ గుంట చుట్టూ నిద్రపోవడం ఇక చాలు.'
     },
     hi: {
       tagline: 'हर सुबह, एक ताज़ा सुबह।',
-      h1: 'हैदराबाद की वह गद्दा फ़ैक्ट्री जो दिखाती है कि अंदर क्या है।',
+      h1: 'बिना अकड़न के जागिए।',
       who: 'यह किसके लिए है?',
       p_back: 'रोज़ सुबह मेरी पीठ दुखती है',
       p_parents: 'अम्मा और पापा के लिए',
       p_couple: 'नया घर या शादी',
       p_diwan: 'दीवान या मेहमानों का बिस्तर',
-      cta: 'WhatsApp पर मेरा साइज़ और दाम पाएँ',
-      inside_h: 'इसे खोलकर देखिए।',
+      cta: 'इसे अपना बनाएँ',
+      dip_h: 'वह गड्ढा आप जानते हैं।',
+      inside_h: 'अंदर क्या है, यही तय करता है कि आप कैसे जागते हैं।',
       find_h: '3 टैप में अपना गद्दा चुनिए।',
       price_h: 'आपका साइज़, आपका दाम।',
-      factory_h: 'आइए, ख़ुद दबाकर देखिए।',
-      proof_h: 'हमें रिव्यू देने वाले हैदराबाद के पहले 100 घरों में शामिल होइए।',
+      reviews_h: 'हैदराबाद के घर क्या कहते हैं।',
+      how_h: 'ऑनलाइन ऑर्डर। हमारी फ़ैक्ट्री में बना। सीधे आपके दरवाज़े तक।',
       parents_h: 'इसे अपने माता-पिता को भेजिए। हम पहले उन्हें फ़ोन करेंगे।',
       faq_h: 'ख़रीदने से पहले लोग जो पूछते हैं।',
-      final_h: 'हमें अपने बेड का साइज़ बताइए। WhatsApp पर अपना दाम पाइए।'
+      final_h: 'अब उस गड्ढे के आसपास सोना बंद कीजिए।'
     }
   };
   function setLang(lang, user) {
@@ -488,6 +700,10 @@
     } else {
       (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
     }
+    if (co) {
+      co.addEventListener('close', function () { lenis.start(); });
+      new MutationObserver(function () { if (co.open) lenis.stop(); }).observe(co, { attributes: true, attributeFilter: ['open'] });
+    }
   }
   /* Smooth scroll and reveals are below-the-fold polish: set them up once the page has loaded and gone quiet. */
   function whenIdle(fn) {
@@ -508,14 +724,14 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]'); if (!a) return;
     var id = a.getAttribute('href'); if (id.length < 2) return;
-    var t = document.getElementById(id.slice(1)); if (!t) return;
+    var t = document.getElementById(id.slice(1)); if (!t || t.hidden) return;
     e.preventDefault();
     if (id === '#top') { scrollToEl(t, 0); return; }
     scrollToEl(t, undefined, function () {
       if (id === '#main') { t.tabIndex = -1; t.focus({ preventScroll: true }); return; }
       var h = $('h2, h1', t) || t; if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true });
     });
-    if (history.replaceState) history.replaceState(null, '', id);
+    if (history.replaceState) history.replaceState(null, '', id + location.search.replace(/^\?$/, ''));
   });
 
   function initMotion() {
@@ -523,21 +739,16 @@
     $$('[data-reveal]').forEach(function (el) {
       gsap.from(el, { y: 28, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
-    ST.batch('.spec', { start: 'top 90%', once: true, onEnter: function (els) { gsap.from(els, { y: 24, opacity: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out' }); } });
-    $$('.stitch').forEach(function (el) {
-      gsap.fromTo(el, { '--draw': 0 }, { '--draw': 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 45%', scrub: 0.6 } });
+    $$('.media img').forEach(function (el) {
+      gsap.fromTo(el, { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
-    $$('.ph .zoom').forEach(function (el) {
-      gsap.fromTo(el, { scale: 1.14 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
-    });
-    if (stage) ST.create({
-      trigger: '#inside', start: 'top 65%', end: 'bottom 70%', scrub: true,
-      onUpdate: function (self) {
-        if (EX.userDriven || !EX.api) return;
-        var v = clamp(self.progress / 0.55) * 0.85;
-        slider.value = Math.round(v * 100); EX.api.setExplode(v);
-      }
-    });
+    ST.batch('.how__steps li, .rev', { start: 'top 90%', once: true, onEnter: function (els) { gsap.from(els, { y: 24, opacity: 0, duration: 0.7, stagger: 0.09, ease: 'power3.out' }); } });
+    var num = $('.dip__num');
+    if (num) {
+      var o = { v: 0 };
+      gsap.to(o, { v: 2920, duration: 1.6, ease: 'power2.out', scrollTrigger: { trigger: num, start: 'top 85%', once: true },
+        onUpdate: function () { num.textContent = new Intl.NumberFormat('en-IN').format(Math.round(o.v)); } });
+    }
   }
 
   /* ------------------------------------------------------------ hero journey */
@@ -590,7 +801,7 @@
     H.tp = heroProgress();
     var diff = H.tp - H.dp;
     H.dp = Math.abs(diff) < 0.0004 ? H.tp : H.dp + diff * (1 - Math.exp(-dt * 10));
-    /* When the scroll is still, draw at about 30 fps: the sky still twinkles, the phone still uses less battery. */
+    /* When the scroll is still, draw at about 30 fps to save battery. */
     var still = Math.abs(diff) < 0.0004;
     if (!still || !H.skip) H.scene.frame(H.dp, now / 1000);
     H.skip = still ? !H.skip : false;
@@ -636,10 +847,10 @@
     });
   }
 
-  /* ------------------------------------------------------------ nav tone, dock, nudge */
-  var nav = $('.nav'), dock = $('#dock'), nudge = $('#nudge'), finalSec = $('#contact');
+  /* ------------------------------------------------------------ nav tone and the buy dock */
+  var nav = $('.nav'), dock = $('#dock'), finalSec = $('#contact'), priceSec = $('#price');
   var darkZones = [hero, $('#inside'), finalSec, $('.foot')].filter(Boolean);
-  var shell = { ticking: false, start: Date.now(), nudgeShown: false };
+  var shell = { ticking: false };
   function onScrollShell() {
     shell.ticking = false;
     var probe = navH() / 2, tone = 'light';
@@ -649,46 +860,22 @@
     }
     if (nav.getAttribute('data-tone') !== tone) nav.setAttribute('data-tone', tone);
     if (dock) {
-      var vh = window.innerHeight, hb = hero.getBoundingClientRect().bottom, fr = finalSec.getBoundingClientRect();
-      var on = hb < vh * 0.5 && !(fr.top < vh * 0.85 && fr.bottom > 0);
+      /* The dock steps aside where the page already shows a buy button: the price card and the close. */
+      var vh = window.innerHeight, hb = hero.getBoundingClientRect().bottom;
+      var inView = function (el) { if (!el) return false; var b = el.getBoundingClientRect(); return b.top < vh * 0.8 && b.bottom > vh * 0.2; };
+      var on = hb < vh * 0.5 && !inView(finalSec) && !inView($('#buy-btn')) && !root.classList.contains('co-open');
       if (dock.classList.contains('is-on') !== on) { dock.classList.toggle('is-on', on); dock.inert = !on; }
-      if (fr.top < vh * 0.85 && fr.bottom > 0) hideNudge();
     }
-    var depth = (window.pageYOffset + window.innerHeight) / document.documentElement.scrollHeight;
-    if (depth >= 0.6 && matchMedia('(max-width: 760px), (pointer: coarse)').matches) showNudge('scroll60');
   }
   function requestShell() { if (!shell.ticking) { shell.ticking = true; requestAnimationFrame(onScrollShell); } }
   window.addEventListener('scroll', requestShell, { passive: true });
   window.addEventListener('resize', requestShell);
   if (dock) dock.inert = true;
 
-  function nudgeAllowed() {
-    if (shell.nudgeShown || !nudge) return false;
-    try { if (sessionStorage.getItem('kohir.nudged') || sessionStorage.getItem('kohir.contacted')) return false; } catch (e) {}
-    return true;
-  }
-  function showNudge(reason) {
-    if (!nudgeAllowed()) return;
-    shell.nudgeShown = true;
-    try { sessionStorage.setItem('kohir.nudged', '1'); } catch (e) {}
-    nudge.hidden = false;
-    track('exit_nudge_shown', { reason: reason });
-    /* On phones it is a passing offer, not a wall: it leaves by itself. */
-    if (reason === 'scroll60') setTimeout(hideNudge, 9000);
-  }
-  function hideNudge() { if (nudge && !nudge.hidden) nudge.hidden = true; }
-  document.addEventListener('mouseout', function (e) {
-    if (!e.relatedTarget && e.clientY <= 0 && Date.now() - shell.start > 6000 && matchMedia('(pointer: fine)').matches) showNudge('exit_intent');
-  });
-  var nc = $('#nudge-close'); if (nc) nc.addEventListener('click', hideNudge);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideNudge(); });
-
   /* ------------------------------------------------------------ structured data, kept in step with products.json */
-  var SITE = 'https://psychologymatters561-design.github.io/Kohir-Mattress/';
   function productLD(d) {
-    return d.models.filter(function (m) { return !m.hidden && m.layers && priceRange(m); }).map(function (m) {
-      var ids = d.sizes.map(function (s) { return s.id; }).filter(function (sid) { return priceFor(m, sid) !== null; });
-      var ps = ids.map(function (sid) { return priceFor(m, sid); });
+    return d.models.filter(function (m) { return !m.hidden && m.layers && m.layers.length && priceRange(m); }).map(function (m) {
+      var ps = pricedSizes(m).map(function (s) { return priceFor(m, s.id); });
       return {
         '@context': 'https://schema.org', '@type': 'Product', '@id': SITE + '#' + m.id,
         name: 'Kohir ' + m.name + ' Mattress (' + m.heightIn + ' in)',
@@ -709,15 +896,25 @@
 
   /* ------------------------------------------------------------ boot */
   function renderAll() {
-    renderPick(); renderTabs(); setExplorerModel(state.explorerModel); renderCfg(); renderSpecs(); updateWA();
+    renderTabs(); setExplorerModel(state.explorerModel); renderCfg(); renderPick(); renderReviews(); updateWA();
+  }
+  function fromLink(params) {
+    /* A link a family member shared: open on their exact mattress and size. */
+    var m = model(params.get('m')), s = params.get('s');
+    if (!m || m.hidden) return false;
+    state.model = m.id; state.modelChosen = true;
+    if (s && DATA.sizes.some(function (x) { return x.id === s; })) { state.size = s; state.sizeChosen = true; }
+    return true;
   }
   function boot() {
     if (DATA) {
       var params = new URLSearchParams(location.search);
       var fromUrl = params.get('for'), saved = store.get('kohir.persona');
+      var shared = fromLink(params);
       renderAll();
       var p = DATA.personas[fromUrl] ? fromUrl : (DATA.personas[saved] ? saved : null);
-      if (p) applyPersona(p, { track: !!DATA.personas[fromUrl] });
+      if (p) applyPersona(p, { track: !!DATA.personas[fromUrl], hero: !!DATA.personas[fromUrl], keepModel: shared });
+      if (shared) { syncCfg(); renderPick(); if (explorerModels().some(function (x) { return x.id === state.model; })) setExplorerModel(state.model); updateWA(); track('shared_link_open', { model: state.model, size: state.size }); }
       var lang = store.get('kohir.lang');
       if (lang && I18N[lang]) setLang(lang, false);
     }
@@ -729,7 +926,7 @@
       fetch('products.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (!d || (DATA && JSON.stringify(d) === JSON.stringify(DATA))) return;
         DATA = d; renderAll();
-        if (state.persona) applyPersona(state.persona, {});
+        if (state.persona) applyPersona(state.persona, { keepModel: true });
         refreshLD();
         if (ST) ST.refresh();
       }).catch(function () {});

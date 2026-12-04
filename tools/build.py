@@ -50,6 +50,9 @@ icons = {
     'cash': '<rect %s x="2.5" y="6" width="19" height="12" rx="2"/><circle %s cx="12" cy="12" r="2.6"/><path %s d="M6 9.5v5M18 9.5v5"/>' % (S, S, S),
     'emi': '<rect %s x="3" y="5" width="18" height="16" rx="2"/><path %s d="M3 10h18M8 3v4M16 3v4M8 14.5h3M13 14.5h3M8 17.5h3"/>' % (S, S),
     'ruler': '<path %s d="M3 16.5L16.5 3 21 7.5 7.5 21z"/><path %s d="M7 12.5l1.6 1.6M10 9.5l1.6 1.6M13 6.5l1.6 1.6"/>' % (S, S),
+    'lock': '<rect %s x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path %s d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7M12 14.6v2.2"/>' % (S, S),
+    'star': '<path d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.7l-5.6 3.1 1.3-6.2L3 9.3l6.3-.7z"/>',
+    'share': '<circle %s cx="18" cy="5.5" r="2.5"/><circle %s cx="6" cy="12" r="2.5"/><circle %s cx="18" cy="18.5" r="2.5"/><path %s d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>' % (S, S, S, S),
     'phone': '<path d="M6.6 3.4c.4-.4 1.1-.4 1.4.1l2 2.6c.3.4.3 1-.1 1.4L8.7 8.7c1 2.2 2.8 4 5 5l1.2-1.2c.4-.4 1-.4 1.4-.1l2.6 2c.5.4.5 1 .1 1.4l-1.4 1.4c-1 1-2.6 1.2-3.9.6-3.6-1.7-6.5-4.6-8.2-8.2-.6-1.3-.4-2.9.6-3.9z"/>',
 }
 sprite = ['<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>',
@@ -98,7 +101,7 @@ graph = [
      'address': {'@type': 'PostalAddress', 'streetAddress': A['street'], 'addressLocality': A['locality'],
                  'addressRegion': A['region'], 'postalCode': A['postalCode'], 'addressCountry': A['country']},
      'areaServed': [{'@type': 'City', 'name': 'Hyderabad'}, {'@type': 'City', 'name': 'Secunderabad'}],
-     'paymentAccepted': 'Cash on delivery, EMI with ' + ', '.join(data['terms']['emi']['partners']),
+     'paymentAccepted': 'UPI, credit and debit cards, net banking, EMI',
      'currenciesAccepted': 'INR',
      'hasMap': 'https://www.google.com/maps/search/?api=1&query=Kohir+Mattresses+Plot+289+HMDA+Layout+Rd+opposite+Nagole+Shilparamam+Uppal+Hyderabad+500039'},
     {'@type': 'WebSite', '@id': SITE + '#site', 'url': SITE, 'name': B['name'], 'inLanguage': 'en-IN',
