@@ -1,18 +1,17 @@
 # Kohir Mattresses
 
-> Mattress factory in Uppal, Hyderabad (Kohir Innovations Pvt Ltd). Makes orthopedic, latex and custom-size diwan mattresses and publishes the foam density of every layer. Orders and prices on WhatsApp.
+> Mattress factory in Uppal, Hyderabad (Kohir Innovations Pvt Ltd). Makes orthopedic, latex and custom-size diwan mattresses and publishes the foam density of every layer. Sold online: choose a model and size, pay securely, delivered to your door.
 
 ## Contact
 
 - Phone and WhatsApp: 089776 01609 (+918977601609)
 - Email: info@kohirmattresses.in
 - Address: Plot #289, HMDA Layout Rd, opposite Nagole Shilparamam, Raghavendra Nagar Colony, Bhagayath, Uppal, Hyderabad, Telangana 500039
-- Try before you buy: lie on every model at the Uppal outlet, opposite Nagole Shilparamam
 
-## Terms (from kohirmattresses.in)
+## Terms
 
 - Delivery: Free across Hyderabad and Secunderabad for most orders
-- Cash on delivery: Available in most parts of Hyderabad
+- Payment: online, by UPI, cards, net banking or EMI, through Razorpay. No cash on delivery on this website. Until the Razorpay account is live, orders are confirmed on WhatsApp with a payment link.
 - EMI: Bajaj Finserv
 - Warranty: Up to 10 years, depending on the model
 - Custom sizes: Beds, cots, diwans and home theatre setups
@@ -36,9 +35,14 @@
 ## Not claimed
 
 - No mattress cures back pain. Kohir describes support and firmness only.
-- Customer reviews: none published yet. Kohir does not show invented testimonials.
+- Customer reviews: only real Google and Flipkart reviews are shown, with a link to the source. Kohir does not show invented testimonials.
 
 ## Pages
 
 - [Home, sizes and prices](https://psychologymatters561-design.github.io/Kohir-Mattress/)
 - [Product data (JSON)](https://psychologymatters561-design.github.io/Kohir-Mattress/products.json)
+- [Terms of sale](https://psychologymatters561-design.github.io/Kohir-Mattress/terms.html)
+- [Shipping and delivery](https://psychologymatters561-design.github.io/Kohir-Mattress/shipping.html)
+- [Cancellations and refunds](https://psychologymatters561-design.github.io/Kohir-Mattress/refunds.html)
+- [Privacy policy](https://psychologymatters561-design.github.io/Kohir-Mattress/privacy.html)
+- [Contact](https://psychologymatters561-design.github.io/Kohir-Mattress/contact.html)
