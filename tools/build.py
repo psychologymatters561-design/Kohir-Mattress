@@ -134,6 +134,17 @@ for m in data['models']:
     })
 put('JSONLD_PRODUCTS', ld(products, 'ld-products'))
 
+# ---------------------------------------------------------------- photos not delivered yet
+# A photo slot whose file isn't in assets/ stays hidden, so the live page never shows a broken image.
+def photo_slot(mt):
+    tag, src = mt.group(1), mt.group(2)
+    tag = re.sub(r' hidden(?=>)', '', tag)
+    if not os.path.exists(P(src)):
+        print('photo missing, slot hidden: %s' % src)
+        tag = tag[:-1] + ' hidden>'
+    return tag + mt.group(0)[len(mt.group(1)):]
+page = re.sub(r'(<figure class="[^"]*\bmedia\b[^"]*"[^>]*>)\s*<img src="([^"]+)"', photo_slot, page)
+
 open(P('index.html'), 'w', encoding='utf-8').write(page)
 print('index.html: %d products in JSON-LD, %d FAQ entries, %d bytes' % (len(products), len(faq), len(page.encode())))
 

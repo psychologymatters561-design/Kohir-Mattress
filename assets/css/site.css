@@ -180,6 +180,7 @@ html:not(.js) .nav::before{background:rgba(246,239,227,.82);box-shadow:0 1px 0 v
 .dip__num{font-family:var(--display);font-size:clamp(2.6rem,5vw,3.8rem);font-weight:520;color:var(--kohir);line-height:1;font-variant-numeric:tabular-nums lining-nums;flex:none;min-width:4.2ch}
 .dip__stat span:last-child{color:var(--ink-2);font-size:.98rem;line-height:1.45}
 @media (max-width:860px){.dip__grid{grid-template-columns:1fr}.dip__media{max-width:460px}}
+.dip__grid:has(>.media[hidden]),.parents__grid:has(>.media[hidden]){grid-template-columns:minmax(0,46rem)}
 
 /* ---------- inside: the printed spec sheet ---------- */
 .section--deep{background:radial-gradient(120% 80% at 70% 10%,#262C5A 0%,#141833 60%);color:var(--ivory)}
