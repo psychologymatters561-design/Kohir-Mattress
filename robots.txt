@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://psychologymatters561-design.github.io/Kohir-Mattress/sitemap.xml

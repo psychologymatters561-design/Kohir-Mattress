@@ -1,0 +1,44 @@
+# Kohir Mattresses
+
+> Mattress factory in Uppal, Hyderabad (Kohir Innovations Pvt Ltd). Makes orthopedic, latex and custom-size diwan mattresses and publishes the foam density of every layer. Orders and prices on WhatsApp.
+
+## Contact
+
+- Phone and WhatsApp: 089776 01609 (+918977601609)
+- Email: info@kohirmattresses.in
+- Address: Plot #289, HMDA Layout Rd, opposite Nagole Shilparamam, Raghavendra Nagar Colony, Bhagayath, Uppal, Hyderabad, Telangana 500039
+- Try before you buy: lie on every model at the Uppal outlet, opposite Nagole Shilparamam
+
+## Terms (from kohirmattresses.in)
+
+- Delivery: Free across Hyderabad and Secunderabad for most orders
+- Cash on delivery: Available in most parts of Hyderabad
+- EMI: Bajaj Finserv
+- Warranty: Up to 10 years, depending on the model
+- Custom sizes: Beds, cots, diwans and home theatre setups
+
+## Foam layers
+
+- 7-zone Thailand latex: density 85 to 90. Springy, breathable top. Seven zones give firmer push under the hips and softer give under the shoulders.
+- Super-soft foam: density 32. A plush top that hugs you as you lie down, for people who find firm beds hard.
+- High-resilience foam: density 40. Open-cell foam that springs back fast, so the bed does not hold a dip where you slept.
+- Orthopedic bonded foam: density 95. The dense, firm core. It keeps your spine from sagging into the bed.
+
+## Models and prices (INR, Kohir's offer price for each size)
+
+- Ortho Blue Morning (8 in, firm): Latex 50 mm, HR foam 50 mm, Bonded 100 mm. Back sleepers and anyone who wakes up stiff. Prices: Diwan ₹15,819; Single ₹18,199; Double ₹20,579; Twin Double ₹22,819; Queen ₹27,719; King ₹31,639.
+- Ortho Star Glory (6 in, firm): Latex 50 mm, HR foam 25 mm, Bonded 75 mm. Zoned latex support at a slimmer height and a lower price. Prices: Diwan ₹14,419; Single ₹16,519; Double ₹18,619; Twin Double ₹20,719; Queen ₹24,919; Olympic Queen ₹27,019; King ₹28,419.
+- Ortho Softy (10 in, soft): Super-soft 50 mm, HR foam 100 mm, Bonded 100 mm. Couples, new homes, anyone who wants a deep plush bed with a firm core. Prices: Diwan ₹13,019; Single ₹14,839; Double ₹16,659; Twin Double ₹18,339; Queen ₹22,119; Olympic Queen ₹23,799; King ₹25,059.
+- Ortho Vitara (8 in, medium-soft): Super-soft 50 mm, HR foam 50 mm, Bonded 100 mm. Parents who find firm beds hard, and guest rooms that get real use. Prices: Diwan ₹11,479; Single ₹12,879; Double ₹14,419; Twin Double ₹15,819; Queen ₹18,759; Olympic Queen ₹20,299; King ₹21,139.
+- Ortho Extreme (6 in, medium-soft): Super-soft 50 mm, HR foam 25 mm, Bonded 75 mm. Diwans, guest beds and custom-cut sizes on a budget. Prices: Diwan ₹9,939; Single ₹11,199; Double ₹12,459; Twin Double ₹13,579; Queen ₹15,959; Olympic Queen ₹17,219; King ₹17,779.
+- Ortho Daisy (10 in, firm): the tallest zoned-latex bed in the range. Layers and price on WhatsApp.
+
+## Not claimed
+
+- No mattress cures back pain. Kohir describes support and firmness only.
+- Customer reviews: none published yet. Kohir does not show invented testimonials.
+
+## Pages
+
+- [Home, sizes and prices](https://psychologymatters561-design.github.io/Kohir-Mattress/)
+- [Product data (JSON)](https://psychologymatters561-design.github.io/Kohir-Mattress/products.json)

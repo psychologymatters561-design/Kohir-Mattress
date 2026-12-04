@@ -1,0 +1,471 @@
+{
+  "_readme": "Single source of truth for the Kohir site. Edit values here and the page updates on reload. Any value whose object carries \"confirm\": true is treated as unverified: prices show as 'Price on WhatsApp for your size' and the item appears on the Sameer checklist. To show cost per night on the price card, set a model's warrantyYears to {\"value\": 10, \"confirm\": false}.",
+  "_updated": "2026-12-04",
+  "business": {
+    "name": "Kohir Mattresses",
+    "legalName": "Kohir Innovations Pvt Ltd",
+    "tagline": "Every morning, a fresh morning.",
+    "phoneDisplay": "089776 01609",
+    "phoneE164": "+918977601609",
+    "whatsapp": "918977601609",
+    "email": "info@kohirmattresses.in",
+    "address": {
+      "street": "Plot #289, HMDA Layout Rd, opposite Nagole Shilparamam, Raghavendra Nagar Colony, Bhagayath, Uppal",
+      "locality": "Hyderabad",
+      "region": "Telangana",
+      "postalCode": "500039",
+      "country": "IN",
+      "role": {
+        "value": "factory and showroom",
+        "confirm": true,
+        "note": "Facebook lists Ramanthapur and image files mention Bachupally. Which is the factory and which the showroom?"
+      }
+    },
+    "founded": {
+      "value": null,
+      "confirm": true
+    },
+    "homesServed": {
+      "value": null,
+      "confirm": true
+    },
+    "hours": {
+      "value": null,
+      "confirm": true
+    }
+  },
+  "terms": {
+    "trialNights": {
+      "value": null,
+      "confirm": true
+    },
+    "delivery": {
+      "value": "Free across Hyderabad and Secunderabad for most orders",
+      "source": "kohirmattresses.in FAQ",
+      "confirm": false,
+      "days": null
+    },
+    "cod": {
+      "value": "Available in most parts of Hyderabad",
+      "source": "kohirmattresses.in FAQ",
+      "confirm": false
+    },
+    "emi": {
+      "partners": [
+        "Bajaj Finserv"
+      ],
+      "source": "Bajaj Finserv lists Kohir (brief)",
+      "confirm": false
+    },
+    "customSizeSurcharge": {
+      "value": null,
+      "confirm": true
+    },
+    "oldMattressRemoval": {
+      "value": null,
+      "confirm": true
+    },
+    "parentsCallBeforeDelivery": {
+      "value": true,
+      "confirm": true,
+      "demo": true
+    },
+    "gstInvoice": {
+      "value": null,
+      "confirm": true
+    },
+    "returnPolicy": {
+      "value": null,
+      "confirm": true
+    },
+    "sameDayCutoff": {
+      "value": null,
+      "confirm": true,
+      "note": "Is 'orders before 2 pm are made the same day' true? If yes, it can go on the price card as an honest reason to order today."
+    },
+    "warranty": {
+      "value": "Up to 10 years, depending on the model",
+      "source": "kohirmattresses.in FAQ",
+      "confirm": false,
+      "perModelConfirm": true
+    },
+    "customSizes": {
+      "value": "Beds, cots, diwans and home theatre setups",
+      "source": "kohirmattresses.in FAQ",
+      "confirm": false
+    },
+    "tryBeforeBuy": {
+      "value": "At the Uppal showroom and factory outlet",
+      "source": "kohirmattresses.in FAQ",
+      "confirm": false
+    }
+  },
+  "sizes": [
+    {
+      "id": "diwan",
+      "name": "Diwan",
+      "inches": null,
+      "confirm": true
+    },
+    {
+      "id": "single",
+      "name": "Single",
+      "inches": null,
+      "confirm": true
+    },
+    {
+      "id": "double",
+      "name": "Double",
+      "inches": null,
+      "confirm": true
+    },
+    {
+      "id": "twin-double",
+      "name": "Twin Double",
+      "inches": [
+        72,
+        48
+      ],
+      "confirm": true,
+      "note": "Width 48 in is from Kohir's own size note. Length not stated."
+    },
+    {
+      "id": "queen",
+      "name": "Queen",
+      "inches": null,
+      "confirm": true
+    },
+    {
+      "id": "olympic-queen",
+      "name": "Olympic Queen",
+      "inches": [
+        78,
+        66
+      ],
+      "confirm": true,
+      "note": "Width 66 in is from Kohir's own size note. Length not stated."
+    },
+    {
+      "id": "king",
+      "name": "King",
+      "inches": null,
+      "confirm": true
+    }
+  ],
+  "materials": {
+    "latex": {
+      "label": "7-zone Thailand latex",
+      "short": "Latex",
+      "density": "85 to 90",
+      "color": "#EEE9DC",
+      "does": "Springy, breathable top. Seven zones give firmer push under the hips and softer give under the shoulders."
+    },
+    "supersoft": {
+      "label": "Super-soft foam",
+      "short": "Super-soft",
+      "density": "32",
+      "color": "#3B3B3A",
+      "does": "A plush top that hugs you as you lie down, for people who find firm beds hard."
+    },
+    "hr": {
+      "label": "High-resilience foam",
+      "short": "HR foam",
+      "density": "40",
+      "color": "#E98D79",
+      "does": "Open-cell foam that springs back fast, so the bed does not hold a dip where you slept."
+    },
+    "bonded": {
+      "label": "Orthopedic bonded foam",
+      "short": "Bonded",
+      "density": "95",
+      "color": "#6B6E7A",
+      "does": "The dense, firm core. It keeps your spine from sagging into the bed."
+    }
+  },
+  "models": [
+    {
+      "id": "blue-morning",
+      "name": "Ortho Blue Morning",
+      "range": "Ortho Plus",
+      "heightIn": 8,
+      "feel": "firm",
+      "image": "assets/img/slab-blue-morning.webp",
+      "layers": [
+        {
+          "m": "latex",
+          "mm": 50
+        },
+        {
+          "m": "hr",
+          "mm": 50
+        },
+        {
+          "m": "bonded",
+          "mm": 100
+        }
+      ],
+      "forWho": "Back sleepers and anyone who wakes up stiff.",
+      "notFor": "If you love sinking into a soft bed, skip this one. Take Softy.",
+      "warrantyYears": {
+        "value": null,
+        "confirm": true
+      },
+      "prices": {
+        "diwan": 15819,
+        "single": 18199,
+        "double": 20579,
+        "twin-double": 22819,
+        "queen": 27719,
+        "olympic-queen": 29819,
+        "king": 31639
+      },
+      "pricesSource": "Kohir product render, uploaded Jan 2026 (offer price row).",
+      "pricesConfirm": false,
+      "flags": [
+        {
+          "field": "prices.olympic-queen",
+          "confirm": true,
+          "note": "The 'Olympic Queen' header is struck through on Kohir's render. Is this size sold in Blue Morning?"
+        }
+      ]
+    },
+    {
+      "id": "star-glory",
+      "name": "Ortho Star Glory",
+      "range": "Ortho Plus",
+      "heightIn": 6,
+      "feel": "firm",
+      "image": "assets/img/slab-star-glory.webp",
+      "layers": [
+        {
+          "m": "latex",
+          "mm": 50
+        },
+        {
+          "m": "hr",
+          "mm": 25
+        },
+        {
+          "m": "bonded",
+          "mm": 75
+        }
+      ],
+      "forWho": "Zoned latex support at a slimmer height and a lower price.",
+      "notFor": "If your cot is deep or you want a plush feel, go taller.",
+      "warrantyYears": {
+        "value": null,
+        "confirm": true
+      },
+      "prices": {
+        "diwan": 14419,
+        "single": 16519,
+        "double": 18619,
+        "twin-double": 20719,
+        "queen": 24919,
+        "olympic-queen": 27019,
+        "king": 28419
+      },
+      "pricesSource": "Kohir product render, uploaded Jan 2026 (offer price row). The website shop shows 17,000, which matches no size.",
+      "pricesConfirm": false
+    },
+    {
+      "id": "softy",
+      "name": "Ortho Softy",
+      "range": "Super Soft",
+      "heightIn": 10,
+      "feel": "soft",
+      "image": "assets/img/slab-softy.webp",
+      "layers": [
+        {
+          "m": "supersoft",
+          "mm": 50
+        },
+        {
+          "m": "hr",
+          "mm": 100
+        },
+        {
+          "m": "bonded",
+          "mm": 100
+        }
+      ],
+      "forWho": "Couples, new homes, anyone who wants a deep plush bed with a firm core.",
+      "notFor": "If a doctor told you to sleep firm, take Blue Morning.",
+      "warrantyYears": {
+        "value": null,
+        "confirm": true
+      },
+      "prices": {
+        "diwan": 13019,
+        "single": 14839,
+        "double": 16659,
+        "twin-double": 18339,
+        "queen": 22119,
+        "olympic-queen": 23799,
+        "king": 25059
+      },
+      "pricesSource": "Kohir product render, uploaded Jan 2026. The website shop shows 11,749, which matches no size.",
+      "pricesConfirm": false
+    },
+    {
+      "id": "vitara",
+      "name": "Ortho Vitara",
+      "range": "Super Soft",
+      "heightIn": 8,
+      "feel": "medium-soft",
+      "image": "assets/img/slab-vitara.webp",
+      "layers": [
+        {
+          "m": "supersoft",
+          "mm": 50
+        },
+        {
+          "m": "hr",
+          "mm": 50
+        },
+        {
+          "m": "bonded",
+          "mm": 100
+        }
+      ],
+      "forWho": "Parents who find firm beds hard, and guest rooms that get real use.",
+      "notFor": "If you sleep hot or need firm support, take Blue Morning.",
+      "warrantyYears": {
+        "value": null,
+        "confirm": true
+      },
+      "prices": {
+        "diwan": 11479,
+        "single": 12879,
+        "double": 14419,
+        "twin-double": 15819,
+        "queen": 18759,
+        "olympic-queen": 20299,
+        "king": 21139
+      },
+      "pricesSource": "Kohir product render, uploaded Jan 2026. The website shop shows 11,749 (digits swapped) and lists 25mm/75mm layers; the render shows 50mm/100mm, which matches the 8 inch height.",
+      "pricesConfirm": false
+    },
+    {
+      "id": "extreme",
+      "name": "Ortho Extreme",
+      "aka": "Listed on kohirmattresses.in as 'Ortho Daisy (6 Inches) for Diwan'",
+      "range": "Super Soft",
+      "heightIn": 6,
+      "feel": "medium-soft",
+      "image": "assets/img/slab-extreme.webp",
+      "layers": [
+        {
+          "m": "supersoft",
+          "mm": 50
+        },
+        {
+          "m": "hr",
+          "mm": 25
+        },
+        {
+          "m": "bonded",
+          "mm": 75
+        }
+      ],
+      "forWho": "Diwans, guest beds and custom-cut sizes on a budget.",
+      "notFor": "If this is your main bed and you are above 80 kg, go 8 inch.",
+      "warrantyYears": {
+        "value": null,
+        "confirm": true
+      },
+      "prices": {
+        "diwan": 9939,
+        "single": 11199,
+        "double": 12459,
+        "twin-double": 13579,
+        "queen": 15959,
+        "olympic-queen": 17219,
+        "king": 17779
+      },
+      "pricesSource": "Kohir product render, uploaded Jan 2026.",
+      "pricesConfirm": false,
+      "nameConfirm": true
+    },
+    {
+      "id": "daisy-10",
+      "name": "Ortho Daisy",
+      "range": "Ortho Plus",
+      "heightIn": 10,
+      "feel": "firm",
+      "image": "assets/img/slab-blue-morning.webp",
+      "layers": [
+        {
+          "m": "latex",
+          "mm": 50
+        },
+        {
+          "m": "hr",
+          "mm": 50
+        },
+        {
+          "m": "bonded",
+          "mm": 100
+        }
+      ],
+      "layersConfirm": true,
+      "forWho": "The tallest zoned-latex bed in the range.",
+      "notFor": "If your cot sides are low, a 10 inch bed may sit high.",
+      "warrantyYears": {
+        "value": null,
+        "confirm": true
+      },
+      "prices": {},
+      "pricesSource": "Website shows 18,619 with Blue Morning's layers (which add to 8 in, not 10). No render with a size table.",
+      "pricesConfirm": true,
+      "hidden": false,
+      "layersNote": "Website lists these layers, which add to 8 in, not 10 in. Confirm the real build."
+    },
+    {
+      "id": "thailand-latex-bonded",
+      "name": "Thailand Latex Ortho Bonded",
+      "range": "Ortho Plus",
+      "hidden": true,
+      "pricesConfirm": true,
+      "note": "Product page carries desk-lamp text. Is this a separate product or a duplicate of Star Glory?"
+    }
+  ],
+  "personas": {
+    "back": {
+      "label": "My back hurts every morning",
+      "short": "Back pain",
+      "headline": "Wake up without the stiffness.",
+      "sub": "Firm zoned latex on a 95-density core. Made in Hyderabad, by the people who print the spec sheet.",
+      "model": "blue-morning",
+      "alt": "star-glory",
+      "why": "Seven latex zones push back under your hips, and a dense bonded core stops the sag that bends your spine at night."
+    },
+    "parents": {
+      "label": "For Amma and Papa",
+      "short": "For parents",
+      "headline": "Better mornings for Amma and Papa.",
+      "sub": "Delivered free to their door across Hyderabad and Secunderabad on most orders.",
+      "model": "blue-morning",
+      "alt": "vitara",
+      "why": "Firm enough for an ageing back, with a softer Vitara if they find firm beds hard."
+    },
+    "couple": {
+      "label": "New home or wedding",
+      "short": "New home",
+      "headline": "The first big thing you buy together.",
+      "sub": "Ten inches of quiet. Turn over at 3 am and your partner barely notices.",
+      "model": "softy",
+      "alt": "blue-morning",
+      "why": "A plush top over a firm core. It feels premium on day one, and the core keeps you from rolling into the middle."
+    },
+    "diwan": {
+      "label": "Diwan or guest bed",
+      "short": "Diwan",
+      "headline": "Cut to the inch. Your diwan, not a standard size.",
+      "sub": "Send us the measurement. The factory cuts it to fit.",
+      "model": "extreme",
+      "alt": "vitara",
+      "why": "Six inches fits most diwan frames, and the dense core keeps the edge firm when people sit on it."
+    }
+  }
+}
