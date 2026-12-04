@@ -245,6 +245,7 @@ html:not(.js) .nav::before{background:rgba(246,239,227,.82);box-shadow:0 1px 0 v
 .quiz__result[hidden]{display:none}
 .quiz__result h3{color:var(--kohir)}
 .quiz__price{font-size:.95rem;color:var(--ink)}
+.quiz__img{height:auto}
 @media (max-width:640px){.quiz__result{grid-template-columns:1fr}.quiz__img{max-width:180px}}
 
 /* ---------- configurator ---------- */
