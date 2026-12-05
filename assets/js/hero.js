@@ -143,7 +143,10 @@
     x.globalAlpha = 1;
     x.drawImage(S.img[lo], sx, sy, sw, sh, 0, 0, cw, ch);
     if (a > 0.02) { x.globalAlpha = a; x.drawImage(S.img[hi], sx, sy, sw, sh, 0, 0, cw, ch); x.globalAlpha = 1; }
-    if (!this.c.classList.contains('is-ready')) this.c.classList.add('is-ready');
+    /* On the opening frame the full-resolution poster underneath is sharper than any film
+       frame, so the canvas stays clear until the scroll moves the film on. */
+    var first = !this.opts.reduce && lo === 0 && a === 0 && z < 1.0005;
+    this.c.classList.toggle('is-ready', !first);
   };
 
   window.KohirHero = Hero;
