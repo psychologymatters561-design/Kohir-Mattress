@@ -23,7 +23,7 @@
   var state = {
     persona: null, model: 'blue-morning', modelChosen: false,
     size: 'queen', sizeChosen: false, len: '', wid: '',
-    quiz: {}, explorerModel: 'blue-morning', layer: -1, lang: 'en', gift: false
+    quiz: {}, explorerModel: 'blue-morning', layer: -1, lang: 'en', gift: false, years: 8
   };
 
   function model(id) { return DATA.models.filter(function (m) { return m.id === id; })[0]; }
@@ -213,8 +213,7 @@
   }
   function setHeroLine(P) {
     var h = $('#hero-h1'); if (!h || !P || !P.hero) return;
-    h.setAttribute('data-en', P.hero);
-    if (state.lang === 'en') h.textContent = P.hero;
+    h.textContent = P.hero;
   }
   function applyPersona(id, opts) {
     opts = opts || {};
@@ -443,11 +442,7 @@
     var emi = $('#cfg-emi'), E = emiFor(price);
     emi.hidden = !E;
     if (E) { emi.textContent = 'or ' + fmt(E.per) + '/month with EMI over ' + E.months + ' months '; if (E.demo) emi.appendChild(demoTag()); }
-    /* Cost per night only when this model's warranty years are confirmed in products.json. */
-    var night = $('#cfg-night'), wy = m.warrantyYears || {};
-    var showNight = price !== null && wy.value && !wy.confirm;
-    night.hidden = !showNight;
-    if (showNight) night.textContent = 'About ' + fmt(Math.round(price / (wy.value * 365))) + ' a night over its ' + wy.value + '-year warranty';
+    syncNight(price);
     /* Buy online when the price is known; otherwise the honest route is WhatsApp. */
     $('#buy-btn').hidden = price === null;
     $('#ask-btn').hidden = price !== null;
@@ -455,6 +450,32 @@
     $('#buy-sub').textContent = sub;
     $$('[data-buy-sub]').forEach(function (s) { s.textContent = price !== null ? (s.closest('.dock') ? fmt(price) : sub) : 'Choose your size'; });
   }
+  /* The price, spread over the nights you'll sleep on it. The buyer picks the years; we don't promise them. */
+  function syncNight(price) {
+    var night = $('#cfg-night');
+    if (!night) return;
+    night.hidden = price === null;
+    if (price === null) return;
+    var per = price / (state.years * 365);
+    $('#night-num').textContent = fmt(Math.max(1, Math.round(per)));
+    $('#night-chai').hidden = per >= 15;
+    $$('[data-years]', night).forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-years') === state.years)); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-years]'); if (!b) return;
+    state.years = +b.getAttribute('data-years');
+    syncNight(currentPrice());
+    track('night_years', { years: state.years });
+  });
+  /* "How old is your mattress?" turns the years into hours on the dip. */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-age]'); if (!b) return;
+    var v = b.getAttribute('data-age');
+    $$('[data-age]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    $$('[data-age-out]').forEach(function (p) { p.hidden = p.getAttribute('data-age-out') !== v; });
+    track('mattress_age', { years: +v });
+  });
+
   var cfgTimer = 0;
   function cfgChanged() {
     syncCfg(); updateWA();
@@ -643,56 +664,99 @@
     openCheckout(b.getAttribute('data-buy'));
   });
 
-  /* ------------------------------------------------------------ language for headings */
-  var I18N = {
-    te: {
-      tagline: 'ప్రతి ఉదయం, ఒక తాజా ఉదయం.',
-      h1: 'ఒళ్ళు బిగుసుకుపోకుండా మేల్కొనండి.',
-      who: 'ఇది ఎవరి కోసం?',
-      p_back: 'ప్రతి ఉదయం నాకు వెన్నునొప్పి',
-      p_parents: 'అమ్మ నాన్నల కోసం',
-      p_couple: 'కొత్త ఇల్లు లేదా పెళ్లి',
-      p_diwan: 'దివాన్ లేదా అతిథుల మంచం',
-      cta: 'నా సొంతం చేసుకుంటా',
-      dip_h: 'ఆ గుంట మీకు తెలుసు.',
-      inside_h: 'లోపల ఏముందో, మీరు ఎలా మేల్కొంటారో అదే నిర్ణయిస్తుంది.',
-      find_h: '3 ట్యాప్‌లలో మీ పరుపును కనుగొనండి.',
-      price_h: 'మీ సైజ్, మీ ధర.',
-      reviews_h: 'హైదరాబాద్ ఇళ్లు ఏమంటున్నాయి.',
-      how_h: 'ఆన్‌లైన్‌లో ఆర్డర్. మా ఫ్యాక్టరీలో తయారీ. మీ ఇంటి వద్దకే డెలివరీ.',
-      parents_h: 'మీ తల్లిదండ్రులకు పంపండి. ముందుగా వారికి మేమే ఫోన్ చేస్తాం.',
-      faq_h: 'కొనే ముందు అందరూ అడిగే ప్రశ్నలు.',
-      final_h: 'ఆ గుంట చుట్టూ నిద్రపోవడం ఇక చాలు.'
-    },
-    hi: {
-      tagline: 'हर सुबह, एक ताज़ा सुबह।',
-      h1: 'बिना अकड़न के जागिए।',
-      who: 'यह किसके लिए है?',
-      p_back: 'रोज़ सुबह मेरी पीठ दुखती है',
-      p_parents: 'अम्मा और पापा के लिए',
-      p_couple: 'नया घर या शादी',
-      p_diwan: 'दीवान या मेहमानों का बिस्तर',
-      cta: 'इसे अपना बनाएँ',
-      dip_h: 'वह गड्ढा आप जानते हैं।',
-      inside_h: 'अंदर क्या है, यही तय करता है कि आप कैसे जागते हैं।',
-      find_h: '3 टैप में अपना गद्दा चुनिए।',
-      price_h: 'आपका साइज़, आपका दाम।',
-      reviews_h: 'हैदराबाद के घर क्या कहते हैं।',
-      how_h: 'ऑनलाइन ऑर्डर। हमारी फ़ैक्ट्री में बना। सीधे आपके दरवाज़े तक।',
-      parents_h: 'इसे अपने माता-पिता को भेजिए। हम पहले उन्हें फ़ोन करेंगे।',
-      faq_h: 'ख़रीदने से पहले लोग जो पूछते हैं।',
-      final_h: 'अब उस गड्ढे के आसपास सोना बंद कीजिए।'
+  /* ------------------------------------------------------------ language: the whole page in Telugu or Hindi
+     The page is written in English. assets/i18n/te.js and hi.js map each English line to its
+     translation, plus patterns for lines with prices and sizes in them. Switching swaps every text
+     node and a few attributes in place and keeps the English in memory, so EN puts it back. Lines
+     that the page writes later (prices, quiz results, checkout) are translated as they appear. */
+  var LANG_TAG = { en: 'en-IN', te: 'te-IN', hi: 'hi-IN' };
+  var I18N_ATTRS = ['aria-label', 'alt', 'placeholder', 'title'];
+  var I18N_SKIP = 'script,style,noscript,textarea,[data-no-i18n]';
+  var DICTS = {}, dict = null, enText = new WeakMap(), i18nMiss = window.__i18nMiss = {};
+  function norm(s) { return s.replace(/\s+/g, ' ').trim(); }
+  function prepDict(raw) {
+    var D = { text: {}, re: [] };
+    Object.keys(raw.text).forEach(function (k) { D.text[norm(k)] = raw.text[k]; });
+    raw.patterns.forEach(function (p) { D.re.push([new RegExp(p[0]), p[1]]); });
+    return D;
+  }
+  function tr(s) {
+    var k = norm(s);
+    if (!k || !/[A-Za-z]/.test(k)) return null;
+    if (Object.prototype.hasOwnProperty.call(dict.text, k)) return dict.text[k];
+    for (var i = 0; i < dict.re.length; i++) {
+      var m = k.match(dict.re[i][0]);
+      if (m) return dict.re[i][1].replace(/\$(\d)/g, function (_, n) { var g = m[+n] || '', t = tr(g); return t == null ? g : t; });
     }
-  };
-  function setLang(lang, user) {
-    state.lang = lang; root.setAttribute('data-lang', lang);
-    $$('[data-i18n]').forEach(function (el) {
-      if (!el.hasAttribute('data-en')) el.setAttribute('data-en', el.textContent);
-      var k = el.getAttribute('data-i18n'), t = lang !== 'en' && I18N[lang] && I18N[lang][k];
-      el.textContent = t || el.getAttribute('data-en');
-      if (t) el.setAttribute('lang', lang); else el.removeAttribute('lang');
+    i18nMiss[k] = 1;
+    return null;
+  }
+  function skipEl(el) { return !el || !!el.closest(I18N_SKIP); }
+  function doText(n) {
+    /* A node whose text no longer matches what we last wrote was rewritten by the page: that is its new English. */
+    if (!enText.has(n) || n.nodeValue !== n.__set) enText.set(n, n.nodeValue);
+    var en = enText.get(n), out = en;
+    if (dict) {
+      var t = tr(en);
+      if (t != null) out = en.match(/^\s*/)[0] + t + en.match(/\s*$/)[0];
+    }
+    n.__set = out;
+    if (n.nodeValue !== out) n.nodeValue = out;
+  }
+  function doAttr(el, a) {
+    var v = el.getAttribute(a); if (v == null) return;
+    var S = el.__i18n || (el.__i18n = {}), r = S[a];
+    if (!r || v !== r.set) r = S[a] = { en: v };
+    var out = r.en;
+    if (dict) { var t = tr(r.en); if (t != null) out = t; }
+    r.set = out;
+    if (v !== out) el.setAttribute(a, out);
+  }
+  function i18nWalk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { if (!skipEl(root.parentElement)) doText(root); return; }
+    if (root.nodeType !== 1 || skipEl(root)) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) if (!skipEl(n.parentElement)) doText(n);
+    var els = [root].concat([].slice.call(root.querySelectorAll('[aria-label],[alt],[placeholder],[title]')));
+    els.forEach(function (el) { if (!skipEl(el)) I18N_ATTRS.forEach(function (a) { if (el.hasAttribute(a)) doAttr(el, a); }); });
+  }
+  var i18nMO = window.MutationObserver ? new MutationObserver(function (list) {
+    if (!dict) return;
+    list.forEach(function (r) {
+      if (r.type === 'characterData') { if (r.target.nodeValue !== r.target.__set && !skipEl(r.target.parentElement)) doText(r.target); }
+      else if (r.type === 'attributes') { if (!skipEl(r.target)) doAttr(r.target, r.attributeName); }
+      else r.addedNodes.forEach(i18nWalk);
     });
+  }) : null;
+  function loadLang(l) {
+    return new Promise(function (ok, fail) {
+      var have = window.KOHIR_I18N && window.KOHIR_I18N[l];
+      if (have) return ok(DICTS[l] = DICTS[l] || prepDict(have));
+      var s = document.createElement('script');
+      s.src = 'assets/i18n/' + l + '.js';
+      s.onload = function () { var raw = window.KOHIR_I18N && window.KOHIR_I18N[l]; if (raw) ok(DICTS[l] = prepDict(raw)); else fail(); };
+      s.onerror = fail;
+      document.head.appendChild(s);
+    });
+  }
+  function setLang(lang, user) {
+    if (!LANG_TAG[lang]) return;
+    if (lang !== 'en' && !DICTS[lang]) {
+      root.classList.add('is-lang-loading');
+      loadLang(lang).then(function () { root.classList.remove('is-lang-loading'); setLang(lang, user); },
+        function () { root.classList.remove('is-lang-loading'); });
+      return;
+    }
+    state.lang = lang;
+    dict = lang === 'en' ? null : DICTS[lang];
+    root.setAttribute('data-lang', lang);
+    root.setAttribute('lang', LANG_TAG[lang]);
+    if (i18nMO) i18nMO.disconnect();
+    i18nWalk(document.body);
+    if (dict && i18nMO) i18nMO.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
     $$('[data-lang-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang-btn') === lang)); });
+    if (ST) ST.refresh();
     if (user) { store.set('kohir.lang', lang); track('language_switched', { lang: lang }); }
   }
   $$('[data-lang-btn]').forEach(function (b) { b.addEventListener('click', function () { setLang(b.getAttribute('data-lang-btn'), true); }); });
@@ -757,6 +821,13 @@
 
   function initMotion() {
     if (!gsap || !ST || REDUCE) return;
+    /* Research numbers count up once, the first time they come into view. */
+    $$('[data-count]').forEach(function (el) {
+      var to = parseFloat(el.getAttribute('data-count')), dp = (el.getAttribute('data-count').split('.')[1] || '').length, o = { v: 0 };
+      el.textContent = (0).toFixed(dp);
+      gsap.to(o, { v: to, duration: 1.6, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        onUpdate: function () { el.textContent = o.v.toFixed(dp); }, onComplete: function () { el.textContent = el.getAttribute('data-count'); } });
+    });
     /* Section headings rise out of a mask. */
     $$('main .section h2').forEach(function (el) {
       gsap.fromTo(el, { clipPath: 'inset(0% 0% 100% 0%)', y: 34 }, { clipPath: 'inset(0% 0% -12% 0%)', y: 0, duration: 1.15, ease: 'power4.out', delay: 0.08,
@@ -987,7 +1058,7 @@
       if (p) applyPersona(p, { track: !!DATA.personas[fromUrl], hero: !!DATA.personas[fromUrl], keepModel: shared });
       if (shared) { syncCfg(); renderPick(); if (explorerModels().some(function (x) { return x.id === state.model; })) setExplorerModel(state.model); updateWA(); track('shared_link_open', { model: state.model, size: state.size }); }
       var lang = store.get('kohir.lang');
-      if (lang && I18N[lang]) setLang(lang, false);
+      if (lang && lang !== 'en' && LANG_TAG[lang]) setLang(lang, false);
     }
     initHero();
     initLoops();

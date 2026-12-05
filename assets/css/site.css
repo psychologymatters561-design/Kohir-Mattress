@@ -9,8 +9,15 @@
 @font-face{font-family:'Geist Mono';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/plex-mono-400-rupee.woff2) format('woff2');unicode-range:U+20B9}
 @font-face{font-family:'Geist Mono';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/plex-mono-500-rupee.woff2) format('woff2');unicode-range:U+20B9}
 
+/* Telugu and Hindi. Kohir Lang is only the two language buttons; the rest load once a visitor switches. */
+@font-face{font-family:'Kohir Lang';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/kohir-lang-telugu.woff2) format('woff2');unicode-range:U+0C00-0C7F,U+200C-200D,U+25CC}
+@font-face{font-family:'Kohir Lang';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/kohir-lang-devanagari.woff2) format('woff2');unicode-range:U+0900-097F}
 @font-face{font-family:'Kohir Indic';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/noto-serif-telugu-sub.woff2) format('woff2');unicode-range:U+0C00-0C7F,U+200C-200D,U+25CC}
 @font-face{font-family:'Kohir Indic';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/noto-serif-devanagari-sub.woff2) format('woff2');unicode-range:U+0900-097F}
+@font-face{font-family:'Kohir Indic Sans';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/noto-sans-telugu-400-sub.woff2) format('woff2');unicode-range:U+0C00-0C7F,U+200C-200D,U+25CC}
+@font-face{font-family:'Kohir Indic Sans';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/noto-sans-telugu-600-sub.woff2) format('woff2');unicode-range:U+0C00-0C7F,U+200C-200D,U+25CC}
+@font-face{font-family:'Kohir Indic Sans';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/noto-sans-devanagari-400-sub.woff2) format('woff2');unicode-range:U+0900-097F}
+@font-face{font-family:'Kohir Indic Sans';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/noto-sans-devanagari-600-sub.woff2) format('woff2');unicode-range:U+0900-097F}
 
 :root{
   --night:#141833; --night-2:#262C5A; --night-3:#1B2045;
@@ -18,8 +25,8 @@
   --kohir:#145638; --kohir-2:#0F4429; --gold:#C9A75A; --gold-ink:#7A5E1F;
   --line:rgba(30,34,64,.14);
   --display:'Instrument Serif','Kohir Indic','Iowan Old Style',Georgia,serif;
-  --body:'Geist',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --mono:'Geist Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  --body:'Geist','Kohir Indic Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'Geist Mono','Kohir Indic Sans',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
   --r:18px; --r-lg:28px;
   --ease:cubic-bezier(.22,.61,.36,1);
   --wrap:min(1180px,100% - 2.5rem);
@@ -48,7 +55,19 @@ p{margin:0 0 1em}
 .skip{position:absolute;left:-999px;top:8px;background:var(--kohir);color:var(--ivory);padding:.6rem 1rem;border-radius:10px;z-index:100}
 .skip:focus{left:12px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
-html[data-lang=te] [data-i18n],html[data-lang=hi] [data-i18n]{letter-spacing:0;line-height:1.35}
+/* Telugu and Hindi: no letter-spacing (it pulls joined letters apart), no capitals, more room between lines. */
+html[lang^=te] *,html[lang^=hi] *{letter-spacing:0!important;text-transform:none!important}
+html[lang^=te],html[lang^=hi]{--mono:'Geist','Kohir Indic Sans',system-ui,sans-serif}
+html[lang^=te] *,html[lang^=hi] *{font-synthesis:weight}
+html[lang^=te] body,html[lang^=hi] body{line-height:1.75}
+html[lang^=te] :is(h1,h2,h3),html[lang^=hi] :is(h1,h2,h3){line-height:1.32}
+html[lang^=te] h2,html[lang^=hi] h2{font-size:clamp(1.85rem,3.4vw,2.95rem)}
+html[lang^=te] .eyebrow,html[lang^=hi] .eyebrow{font-size:.86rem}
+html[lang^=te] .stat__num--ratio,html[lang^=hi] .stat__num--ratio{display:flex;align-items:baseline}
+html[lang^=te] .stat__num--ratio span:last-child,html[lang^=hi] .stat__num--ratio span:last-child{order:1}
+html[lang^=te] .stat__num--ratio small,html[lang^=hi] .stat__num--ratio small{order:2}
+html[lang^=te] .stat__num--ratio span:first-child,html[lang^=hi] .stat__num--ratio span:first-child{order:3}
+html.is-lang-loading,html.is-lang-loading *{cursor:progress}
 
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:48px;padding:.8rem 1.35rem;border-radius:999px;border:1.5px solid transparent;font:600 1rem/1.2 var(--body);text-decoration:none;cursor:pointer;transition:transform .35s var(--ease),background-color .35s var(--ease),box-shadow .35s var(--ease),color .35s var(--ease)}
@@ -92,6 +111,7 @@ html[data-lang=te] [data-i18n],html[data-lang=hi] [data-i18n]{letter-spacing:0;l
 .nav__links a:hover::after{transform:scaleX(1)}
 .nav__lang{display:flex;border:1px solid currentColor;border-radius:999px;padding:2px;opacity:.9}
 .nav__lang button{background:none;border:0;color:inherit;font:500 .78rem/1 var(--body);padding:.45rem .6rem;border-radius:999px;cursor:pointer;min-height:32px;min-width:36px}
+.nav__lang button[lang]{font-family:'Kohir Lang',var(--body)}
 .nav__lang button[aria-pressed=true]{background:var(--gold);color:var(--night)}
 .nav .nav__cta{background:var(--gold);color:var(--night);box-shadow:none}
 .nav[data-tone=light] .nav__cta{background:var(--kohir);color:var(--ivory)}
@@ -449,6 +469,105 @@ html.co-open{overflow:hidden}
 @media (max-width:560px){.pol__card{grid-template-columns:1fr;gap:.2rem}.pol__card dd{margin-bottom:.7rem}}
 
 /* ---------- living details ---------- */
+/* ---------- dip: how old is your mattress ---------- */
+.age{margin-top:1.8rem;padding:1.2rem 1.3rem 1.3rem;border-radius:var(--r);background:var(--paper);border:1px solid var(--line);max-width:34em}
+.age__q{font-family:var(--display);font-size:1.5rem;line-height:1.15;color:var(--ink);margin:0 0 .8rem}
+.age__opts{display:flex;flex-wrap:wrap;gap:.5rem}
+.age__btn{font:500 .92rem/1.2 var(--body);padding:.62rem .95rem;min-height:44px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease)}
+.age__btn:hover{border-color:var(--kohir)}
+.age__btn[aria-pressed="true"]{background:var(--kohir);border-color:var(--kohir);color:var(--ivory)}
+.age__out p{margin:1rem 0 0;color:var(--ink-2);font-size:.98rem;animation:rise .45s var(--ease)}
+.age__out strong{color:var(--ink)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- cost: what a bad night takes ---------- */
+.cost{overflow:hidden}
+.cost::before{content:"";position:absolute;inset:0;background:radial-gradient(40% 50% at 85% 0%,rgba(201,167,90,.13),transparent 70%);pointer-events:none}
+.cost__head{max-width:44rem}
+.stats{list-style:none;margin:clamp(2.6rem,5vw,4rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(1.2rem,2.6vw,2.2rem)}
+.stat{border-top:1px solid rgba(201,167,90,.5);padding-top:1.3rem;display:flex;flex-direction:column}
+.stat__num{font-family:var(--display);font-size:clamp(3.8rem,7vw,6.2rem);line-height:.92;color:var(--ivory);margin:0 0 .9rem;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.stat__num small{font-size:.42em;color:var(--gold);margin:0 .22em 0 .14em;letter-spacing:0;font-style:italic}
+.stat__text{color:rgba(246,239,227,.82);font-size:1rem;line-height:1.5;margin:0 0 1rem}
+.stat__src{margin:auto 0 0;font:500 .7rem/1.5 var(--mono);letter-spacing:.05em;color:rgba(246,239,227,.55);text-transform:uppercase}
+.stat__src a,.study__src a{color:var(--gold);text-underline-offset:3px}
+.cost__turn{font-family:var(--display);font-style:italic;font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.15;color:var(--dawn);margin:clamp(3rem,6vw,4.8rem) 0 0;max-width:24em}
+@media (max-width:980px){.stats{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.stats{grid-template-columns:1fr}.stat{display:grid;grid-template-columns:auto 1fr;column-gap:1rem;align-items:start}.stat__num{grid-row:span 2;font-size:3.4rem;min-width:2.6ch}.stat__src{grid-column:2}}
+
+/* ---------- research: the morning band and the studies ---------- */
+.research{background:var(--paper);padding-top:0}
+.vista{position:relative;height:min(92svh,820px);min-height:520px;overflow:hidden;color:var(--ivory);display:flex;align-items:center}
+.vista picture,.vista img{position:absolute;inset:0;width:100%;height:100%}
+.vista img{object-fit:cover;object-position:62% 40%}
+.vista::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--night) 0%,rgba(20,24,51,0) 30%),linear-gradient(90deg,rgba(20,24,51,.74) 0%,rgba(20,24,51,.42) 36%,rgba(20,24,51,0) 60%),linear-gradient(0deg,var(--paper) 0%,rgba(251,247,239,0) 12%)}
+.vista__copy{position:relative;z-index:1}
+.vista__copy>*{max-width:30rem}
+.vista__copy h2{color:var(--ivory);text-shadow:0 2px 30px rgba(10,12,34,.45)}
+.vista__copy .eyebrow{color:var(--dawn)}
+.vista__copy .lede{color:rgba(246,239,227,.88)}
+@media (max-width:700px){
+  .vista{display:block;height:auto;min-height:0;color:var(--ink)}
+  .vista picture{position:relative;display:block;aspect-ratio:4/5}
+  .vista::after{height:calc(100vw * 1.25);background:linear-gradient(180deg,var(--night) 0%,rgba(20,24,51,0) 26%),linear-gradient(0deg,var(--paper) 0%,rgba(251,247,239,0) 18%)}
+  .vista__copy{margin-top:-2.5rem}
+  .vista__copy h2{color:var(--kohir);text-shadow:none}
+  .vista__copy .eyebrow{color:var(--gold-ink)}
+  .vista__copy .lede{color:var(--ink-2)}
+}
+.studies{list-style:none;margin:clamp(2.4rem,5vw,3.6rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.study{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:1.6rem 1.5rem 1.4rem;box-shadow:0 30px 60px -48px rgba(20,24,51,.4)}
+.study .study__num{font-family:var(--display);font-size:clamp(3.6rem,6vw,5rem);line-height:.9;color:var(--kohir);margin:0 0 .7rem;font-variant-numeric:lining-nums}
+.study h3{font-family:var(--body);font-size:1.08rem;font-weight:600;line-height:1.3;color:var(--ink);margin:0 0 .6rem}
+.study p{color:var(--ink-2);font-size:.97rem}
+.study__src{margin:auto 0 0!important;padding-top:.9rem;border-top:1px solid var(--line);font:500 .7rem/1.5 var(--mono)!important;letter-spacing:.05em;text-transform:uppercase}
+.study__src a{color:var(--kohir)}
+.build{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(1.5rem,4vw,3.5rem);align-items:start;margin-top:clamp(2.6rem,5vw,4rem);padding-top:clamp(2rem,4vw,3rem);border-top:1px solid var(--line)}
+.build h3{font-size:clamp(1.8rem,3vw,2.5rem);color:var(--ink);margin:0 0 1rem}
+.build__copy p{color:var(--ink-2);max-width:36em}
+.build__copy .btn{margin-top:.8rem}
+.build__note{background:var(--ivory);border-left:3px solid var(--gold);border-radius:0 var(--r) var(--r) 0;padding:1.2rem 1.3rem;color:var(--ink-2);font-size:.95rem}
+.build__note p{margin:0}
+.build__tag{font:500 .7rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);margin:0 0 .7rem!important}
+@media (max-width:900px){.studies{grid-template-columns:1fr}.build{grid-template-columns:1fr}}
+
+/* ---------- inside: the materials ---------- */
+.inside__head{max-width:44rem}
+.mats{list-style:none;margin:clamp(2.2rem,4vw,3.2rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.mat{display:flex;flex-direction:column;background:rgba(255,255,255,.045);border:1px solid rgba(246,239,227,.12);border-radius:var(--r-lg);padding:.6rem .6rem 1.3rem;color:rgba(246,239,227,.8);font-size:.96rem}
+.mat__img{margin:0 0 1.1rem;border-radius:calc(var(--r-lg) - 8px);overflow:hidden;aspect-ratio:16/9}
+.mat__img img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.mat:hover .mat__img img{transform:scale(1.05)}
+.mat>:not(.mat__img){margin-left:.8rem;margin-right:.8rem}
+.mat__tag{font:500 .7rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.55rem}
+.mat h3{font-size:1.75rem;color:var(--ivory);margin:0 0 .5rem}
+.mat p{margin-bottom:.6rem}
+.mat .mat__fact{font:500 .76rem/1.5 var(--mono);color:var(--dawn);letter-spacing:.03em;margin-top:auto;margin-bottom:0;padding-top:.6rem;border-top:1px solid rgba(246,239,227,.1)}
+.density{margin:1.4rem 0 0;color:rgba(246,239,227,.72);font-size:.95rem;max-width:44rem}
+.density strong{color:var(--ivory)}
+.inside__grid{margin-top:clamp(3.4rem,6vw,5rem);padding-top:clamp(2.4rem,4vw,3.4rem);border-top:1px solid rgba(246,239,227,.12)}
+.inside__sub{font-size:clamp(1.8rem,3vw,2.4rem);color:var(--ivory);margin:0 0 .4rem}
+.inside__side>p:first-of-type{color:rgba(246,239,227,.75);margin-bottom:1.2rem}
+@media (max-width:900px){.mats{grid-template-columns:1fr;max-width:520px}}
+
+/* ---------- price card: cost per night ---------- */
+.night{margin:0 0 1.1rem;padding:.9rem 1rem;border-radius:var(--r);background:rgba(20,86,56,.07);border:1px solid rgba(20,86,56,.16)}
+.night__out{margin:0 0 .55rem;display:flex;align-items:baseline;gap:.4rem;color:var(--ink-2);font-size:.95rem}
+.night__num{font:620 1.7rem/1 var(--body);color:var(--kohir);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.night__years{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.night__label{flex-basis:100%;font:500 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-bottom:.2rem}
+.night__years button{font:500 .8rem/1 var(--body);padding:.45rem .65rem;min-height:36px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.night__years button[aria-pressed="true"]{background:var(--kohir);color:var(--ivory);border-color:var(--kohir)}
+.night__chai{margin:.6rem 0 0;font:500 .74rem/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gold-ink)}
+
+/* ---------- how: a timeline ---------- */
+.how__steps{gap:0;position:relative;margin-top:2.6rem}
+.how__steps::before{content:"";position:absolute;left:1.3rem;right:12%;top:1.3rem;height:2px;background:linear-gradient(90deg,var(--kohir),var(--gold));opacity:.5}
+.how__steps li{background:none;border:0;border-radius:0;padding:0 1.6rem 0 0}
+.how__steps li::after{right:auto;left:3.2rem;top:.95rem;background:var(--paper);padding:0 .45rem}
+.how__steps .ico{position:relative;z-index:1;background:var(--paper);border:2px solid var(--kohir);box-shadow:0 0 0 6px var(--paper);margin-bottom:1.1rem}
+@media (max-width:980px){.how__steps{grid-template-columns:1fr;gap:1.6rem}.how__steps::before{left:1.3rem;right:auto;top:1.3rem;bottom:1.3rem;width:2px;height:auto;background:linear-gradient(180deg,var(--kohir),var(--gold))}.how__steps li{padding:0 2.4rem 0 3.8rem;min-height:2.6rem}.how__steps .ico{position:absolute;left:0;top:0}.how__steps li::after{left:auto;right:0;top:.2rem}}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }

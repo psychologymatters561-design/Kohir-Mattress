@@ -121,6 +121,16 @@ def main(sd):
     still(grab(S['parents'], 2.4, 'null'), (0, 300, 1080, 1650), (720, 900), os.path.join(img, 'p-parents.webp'))
     still(grab(S['room'], 1.0, 'null'), (826, 0, 1690, 1080), (720, 900), os.path.join(img, 'p-couple.webp'))
 
+    # Material close-ups for "what's inside": one frame of the morning clip
+    # shows the three layers stacked, so each card is a crop of the same shot.
+    stack = grab(S['morning'], 0, 'null')
+    for name, box in (('mat-latex', (0, 10, 704, 410)), ('mat-hr', (0, 425, 704, 805)), ('mat-bonded', (0, 840, 704, 1240))):
+        still(stack, box, (box[2] - box[0], box[3] - box[1]), os.path.join(img, name + '.webp'), 74)
+    # The research band: the man sitting up, smiling, in morning light (film at 7 s).
+    morn = grab(S['film'], 7.0, 'null')
+    still(morn, (0, 40, 1700, 996), (1600, 900), os.path.join(img, 'band-morning-d.webp'), 72)
+    still(morn, (660, 0, 1524, 1080), (720, 900), os.path.join(img, 'band-morning-m.webp'), 74)
+
 
 if __name__ == '__main__':
     if len(sys.argv) != 2:

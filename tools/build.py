@@ -148,17 +148,30 @@ page = re.sub(r'(<figure class="[^"]*\bmedia\b[^"]*"[^>]*>)\s*<img src="([^"]+)"
 open(P('index.html'), 'w', encoding='utf-8').write(page)
 print('index.html: %d products in JSON-LD, %d FAQ entries, %d bytes' % (len(products), len(faq), len(page.encode())))
 
-# ---------------------------------------------------------------- Indic heading subsets
+# ---------------------------------------------------------------- Indic font subsets
+# Three cuts per script, each holding only the letters the page uses:
+#   'Kohir Lang'       the two language buttons, so English visitors download ~2 KB
+#   'Kohir Indic'      serif headings (Noto Serif 500)
+#   'Kohir Indic Sans' body text (Noto Sans 400 and 600)
+# The last two load only once someone switches language, through unicode-range.
 NOTO = os.environ.get('KOHIR_NOTO_DIR', '')
-app = open(P('assets/js/app.js'), encoding='utf-8').read()
-for script, rng, src, out in [
-        ('telugu', 'ఀ-౿', 'noto-serif-telugu/files/noto-serif-telugu-telugu-500-normal.woff2', 'noto-serif-telugu-sub.woff2'),
-        ('devanagari', 'ऀ-ॿ', 'noto-serif-devanagari/files/noto-serif-devanagari-devanagari-500-normal.woff2', 'noto-serif-devanagari-sub.woff2')]:
-    path = os.path.join(NOTO, src)
-    if not NOTO or not os.path.exists(path):
-        print('skip %s subset (set KOHIR_NOTO_DIR to the @fontsource folder)' % script)
-        continue
-    chars = ''.join(sorted(set(re.findall('[%s‌‍।॥]' % rng, app)))) + '.,?◌ '
-    subprocess.check_call(['pyftsubset', path, '--text=' + chars, '--layout-features=*', '--flavor=woff2',
-                           '--output-file=' + P('assets/fonts', out)])
-    print('%s subset: %d chars, %d bytes' % (script, len(chars), os.path.getsize(P('assets/fonts', out))))
+words = open(P('assets/js/app.js'), encoding='utf-8').read() + open(P('index.html'), encoding='utf-8').read()
+for f in ('te', 'hi'):
+    fp = P('assets/i18n', f + '.js')
+    if os.path.exists(fp):
+        words += open(fp, encoding='utf-8').read()
+BUTTONS = {'telugu': 'తెలుగు', 'devanagari': 'हिंदी'}
+for script, rng, slug in [('telugu', 'ఀ-౿', 'telugu'), ('devanagari', 'ऀ-ॿ', 'devanagari')]:
+    chars = ''.join(sorted(set(re.findall('[%s‌‍।॥]' % rng, words)))) + '.,?!:;()%₹◌ 0123456789-'
+    cuts = [('noto-serif-%s/files/noto-serif-%s-%s-500-normal.woff2' % (slug, slug, slug), 'noto-serif-%s-sub.woff2' % slug, chars),
+            ('noto-sans-%s/files/noto-sans-%s-%s-400-normal.woff2' % (slug, slug, slug), 'noto-sans-%s-400-sub.woff2' % slug, chars),
+            ('noto-sans-%s/files/noto-sans-%s-%s-600-normal.woff2' % (slug, slug, slug), 'noto-sans-%s-600-sub.woff2' % slug, chars),
+            ('noto-sans-%s/files/noto-sans-%s-%s-500-normal.woff2' % (slug, slug, slug), 'kohir-lang-%s.woff2' % slug, BUTTONS[script])]
+    for src, out, text in cuts:
+        path = os.path.join(NOTO, src)
+        if not NOTO or not os.path.exists(path):
+            print('skip %s (set KOHIR_NOTO_DIR to the @fontsource folder)' % out)
+            continue
+        subprocess.check_call(['pyftsubset', path, '--text=' + text, '--layout-features=*', '--flavor=woff2',
+                               '--output-file=' + P('assets/fonts', out)])
+        print('%s: %d chars, %d bytes' % (out, len(text), os.path.getsize(P('assets/fonts', out))))
