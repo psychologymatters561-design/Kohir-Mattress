@@ -84,11 +84,13 @@
           live++;
           var im = new Image();
           im.decoding = 'async';
-          im.onload = function () {
+          var done = function () {
             S.ok[i] = true; live--;
-            if (S === self.S) self.draw(true);
+            /* draw() skips unless this frame changes the pair on screen. */
+            if (S === self.S) self.draw(false);
             next();
           };
+          im.onload = function () { if (im.decode) im.decode().then(done, done); else done(); };
           im.onerror = function () { live--; next(); };
           im.src = S.dir + pad(S.idx[i]) + '.webp';
           S.img[i] = im;
