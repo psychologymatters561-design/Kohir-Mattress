@@ -23,8 +23,10 @@
 <meta name="twitter:image" content="https://psychologymatters561-design.github.io/Kohir-Mattress/assets/img/og.jpg">
 <link rel="icon" href="assets/img/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/fraunces-soft-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/hero/m/0000.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/hero/d/0000.webp" media="(min-aspect-ratio: 1001/1000)" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/site.css">
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('reduce');</script>
 <script>
@@ -71,8 +73,15 @@ window.KOHIR_CONFIG = { GA4_ID: "", META_PIXEL_ID: "", razorpay: { key: "", orde
 <!-- ============ HERO: night, into the mattress, morning ============ -->
 <section class="hero" id="top" aria-labelledby="hero-h1">
   <div class="hero__pin">
-    <canvas class="hero__canvas" aria-hidden="true"></canvas>
     <div class="hero__still" aria-hidden="true"></div>
+    <picture class="hero__poster" aria-hidden="true">
+      <source media="(prefers-reduced-motion: reduce) and (max-aspect-ratio: 1/1)" srcset="assets/hero/m/0432.webp" width="540" height="958">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/hero/d/0238.webp" width="1280" height="720">
+      <source media="(max-aspect-ratio: 1/1)" srcset="assets/hero/m/0000.webp" width="540" height="958">
+      <img src="assets/hero/d/0000.webp" width="1280" height="720" alt="" fetchpriority="high" decoding="async">
+    </picture>
+    <canvas class="hero__canvas" aria-hidden="true"></canvas>
+    <div class="hero__scrim" aria-hidden="true"></div>
 
     <div class="hero__bands">
       <p class="band band--night" data-band="0,0.10">
@@ -143,7 +152,7 @@ window.KOHIR_CONFIG = { GA4_ID: "", META_PIXEL_ID: "", razorpay: { key: "", orde
 <!-- ============ THE DIP: name the pain ============ -->
 <section class="dip section" id="dip" aria-labelledby="dip-h">
   <div class="wrap dip__grid">
-    <figure class="dip__media media" data-reveal hidden>
+    <figure class="dip__media media" data-reveal>
       <img src="assets/img/v2/dip.webp" width="1080" height="1350" alt="An old cotton mattress with a deep hollow sagging in the middle" loading="lazy" decoding="async">
     </figure>
     <div class="dip__copy" data-reveal>
@@ -191,7 +200,9 @@ window.KOHIR_CONFIG = { GA4_ID: "", META_PIXEL_ID: "", razorpay: { key: "", orde
         <a class="btn btn--ghost" href="#find">Not sure? Take the 3-tap quiz</a>
       </div>
     </div>
-    <figure class="pick__card" data-reveal>
+    <div class="pick__stage" data-reveal>
+    <figure class="pick__photo media"><img data-persona-img src="assets/img/v2/p-back.webp" width="720" height="900" alt="A man stretching on his bed at sunrise, no stiffness" loading="lazy" decoding="async"></figure>
+    <figure class="pick__card">
       <div class="pick__img"><img data-model-img src="assets/img/slab-blue-morning.webp" width="340" height="391" alt="Kohir Ortho Blue Morning layers: latex on top, HR foam, then the bonded core" loading="lazy" decoding="async"></div>
       <figcaption>
         <span class="mono" data-model-text="range">Ortho Plus</span>
@@ -200,6 +211,7 @@ window.KOHIR_CONFIG = { GA4_ID: "", META_PIXEL_ID: "", razorpay: { key: "", orde
         <span class="pick__price" data-model-text="from">From ₹15,819 for a diwan</span>
       </figcaption>
     </figure>
+    </div>
   </div>
 </section>
 
@@ -328,8 +340,9 @@ window.KOHIR_CONFIG = { GA4_ID: "", META_PIXEL_ID: "", razorpay: { key: "", orde
 <!-- ============ FOR AMMA AND PAPA ============ -->
 <section class="parents section section--dawn" id="parents" aria-labelledby="parents-h">
   <div class="wrap parents__grid">
-    <figure class="parents__media media" data-reveal hidden>
-      <img src="assets/img/v2/parents.webp" width="1080" height="1350" alt="An older couple at home at sunrise, the mother sitting up easily on a new bed" loading="lazy" decoding="async">
+    <figure class="parents__media media" data-reveal>
+      <video class="loop" muted playsinline loop preload="none" poster="assets/video/parents.webp" width="720" height="900" data-src="assets/video/parents.mp4" aria-hidden="true"></video>
+      <figcaption class="media__cap">Morning chai, no stiff backs.</figcaption>
     </figure>
     <div>
       <p class="eyebrow">A gift they'll use every night</p>
@@ -368,6 +381,7 @@ window.KOHIR_CONFIG = { GA4_ID: "", META_PIXEL_ID: "", razorpay: { key: "", orde
 
 <!-- ============ FINAL CLOSE ============ -->
 <section class="final section" id="contact" aria-labelledby="final-h">
+  <div class="final__bg" aria-hidden="true"><video class="loop" muted playsinline loop preload="none" poster="assets/video/room.webp" width="1280" height="720" data-src="assets/video/room.mp4"></video></div>
   <div class="wrap final__inner" data-reveal>
     <p class="eyebrow eyebrow--gold">2,920 hours a year</p>
     <h2 id="final-h" data-i18n="final_h">Stop sleeping around the dip.</h2>
@@ -399,7 +413,7 @@ window.KOHIR_CONFIG = { GA4_ID: "", META_PIXEL_ID: "", razorpay: { key: "", orde
       <nav class="foot__pol" aria-label="Policies">
         <a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds and cancellations</a><a href="shipping.html">Shipping and delivery</a><a href="contact.html">Contact</a>
       </nav>
-      <p>Lifestyle images are AI-generated. Mattress layers are shown as Kohir makes them.</p>
+      <p>The film and lifestyle photos are AI-generated. Layer densities and the slab images are Kohir's own.</p>
       <p>© 2026 Kohir Innovations Pvt Ltd</p>
     </div>
   </div>

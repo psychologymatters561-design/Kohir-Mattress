@@ -190,6 +190,26 @@
     var r = priceRange(m);
     setText('[data-model-text="from"]', r ? 'From ' + fmt(r.lo) + ' for a ' + r.loName.toLowerCase() : 'Price on WhatsApp for your size');
     $$('[data-model-img]').forEach(function (img) { img.src = m.image; img.alt = altText(m); });
+    setPersonaPhoto(state.persona || 'back');
+  }
+  /* The pick section's photo follows the persona: same man, same light, a different life. */
+  var PHOTOS = {
+    back: ['assets/img/v2/p-back.webp', 'A man stretching on his bed at sunrise, no stiffness'],
+    parents: ['assets/img/v2/p-parents.webp', 'An older couple laughing on a new bed over morning chai'],
+    couple: ['assets/img/v2/p-couple.webp', 'A new home with a freshly made bed in the morning sun'],
+    diwan: ['assets/img/v2/p-diwan.webp', 'A diwan with a block-print mattress cover and bolsters']
+  };
+  function setPersonaPhoto(id) {
+    var img = $('[data-persona-img]'), P = PHOTOS[id];
+    if (!img || !P || img.getAttribute('data-for') === id) return;
+    img.setAttribute('data-for', id);
+    if (!img.complete || REDUCE) { img.src = P[0]; img.alt = P[1]; return; }
+    var pre = new Image();
+    pre.onload = function () {
+      img.classList.add('is-swap');
+      setTimeout(function () { img.src = P[0]; img.alt = P[1]; img.classList.remove('is-swap'); }, 260);
+    };
+    pre.src = P[0];
   }
   function setHeroLine(P) {
     var h = $('#hero-h1'); if (!h || !P || !P.hero) return;
@@ -415,7 +435,8 @@
     $('#cfg-title').textContent = title(m);
     $('#cfg-size-label').textContent = state.size === 'custom' ? (state.len && state.wid ? 'Custom · ' + state.len + ' × ' + state.wid + ' in' : 'Custom size') : sizeName(state.size);
     var out = $('#cfg-price');
-    out.textContent = price !== null ? fmt(price) : (state.size === 'custom' ? 'Custom sizes are priced on WhatsApp' : 'Price on WhatsApp for this size');
+    if (price !== null) tickPrice(out, price);
+    else { out._v = null; out.textContent = state.size === 'custom' ? 'Custom sizes are priced on WhatsApp' : 'Price on WhatsApp for this size'; }
     out.classList.toggle('is-ask', price === null);
     var img = $('#cfg-img'); img.src = m.image; img.alt = altText(m);
     /* EMI per month: shown with a Demo tag until Sameer confirms the tenure. */
@@ -736,6 +757,24 @@
 
   function initMotion() {
     if (!gsap || !ST || REDUCE) return;
+    /* Section headings rise out of a mask. */
+    $$('main .section h2').forEach(function (el) {
+      gsap.fromTo(el, { clipPath: 'inset(0% 0% 100% 0%)', y: 34 }, { clipPath: 'inset(0% 0% -12% 0%)', y: 0, duration: 1.15, ease: 'power4.out', delay: 0.08,
+        scrollTrigger: { trigger: el, start: 'top 90%', once: true }, onComplete: function () { el.style.clipPath = ''; } });
+    });
+    /* Photos open from a smaller frame as they scroll in. */
+    $$('.media, .final__bg').forEach(function (el) {
+      gsap.fromTo(el, { clipPath: 'inset(9% 7% 9% 7% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 28px)', ease: 'none',
+        scrollTrigger: { trigger: el, start: 'top 98%', end: 'top 40%', scrub: 0.6 } });
+    });
+    /* Buy buttons lean toward the cursor on desktop. */
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      $$('.btn--buy, .btn--light-buy').forEach(function (b) {
+        var qx = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3.out' }), qy = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3.out' });
+        b.addEventListener('pointermove', function (e) { var r = b.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * 0.16); qy((e.clientY - r.top - r.height / 2) * 0.28); });
+        b.addEventListener('pointerleave', function () { qx(0); qy(0); });
+      });
+    }
     $$('[data-reveal]').forEach(function (el) {
       gsap.from(el, { y: 28, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
@@ -749,6 +788,38 @@
       gsap.to(o, { v: 2920, duration: 1.6, ease: 'power2.out', scrollTrigger: { trigger: num, start: 'top 85%', once: true },
         onUpdate: function () { num.textContent = new Intl.NumberFormat('en-IN').format(Math.round(o.v)); } });
     }
+  }
+
+  /* The price rolls to its new value, so a size change feels like a real quote. */
+  function tickPrice(el, to) {
+    var from = el._v;
+    el._v = to;
+    if (REDUCE || from == null || from === to) { el.textContent = fmt(to); return; }
+    var t0 = performance.now(), D = 520;
+    cancelAnimationFrame(el._raf);
+    (function step(now) {
+      var u = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - u, 3);
+      el.textContent = fmt(Math.round(from + (to - from) * e));
+      if (u < 1 && el._v === to) el._raf = requestAnimationFrame(step);
+    })(t0);
+  }
+
+  /* Short loops (parents, the final close): load when near the screen, play only while seen. */
+  function initLoops() {
+    var vids = $$('video[data-src]');
+    if (!vids.length) return;
+    var conn = navigator.connection || {};
+    if (REDUCE || conn.saveData || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) {
+          if (!v.getAttribute('src')) { v.src = v.getAttribute('data-src'); v.load(); }
+          var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+        } else if (!v.paused) v.pause();
+      });
+    }, { rootMargin: '200px 0px' });
+    vids.forEach(function (v) { v.muted = true; io.observe(v); });
   }
 
   /* ------------------------------------------------------------ hero journey */
@@ -813,7 +884,7 @@
   function initHero() {
     if (!hero || !canvas) return;
     var ok = !!window.KohirHero && !!canvas.getContext;
-    if (ok) { try { H.scene = new window.KohirHero(canvas); } catch (e) { ok = false; } }
+    if (ok) { try { H.scene = new window.KohirHero(canvas, { reduce: REDUCE }); } catch (e) { ok = false; } }
     if (!ok) { root.classList.add('no-canvas'); }
     if (REDUCE) {
       bands.forEach(function (B) { if (B.settle) { B.el.style.opacity = 1; B.el.classList.add('is-on'); } });
@@ -919,6 +990,7 @@
       if (lang && I18N[lang]) setLang(lang, false);
     }
     initHero();
+    initLoops();
     requestShell();
     if (!REDUCE) whenIdle(function () { loadVendor().then(function () { initLenis(); initMotion(); }); });
     /* products.json is the source of truth: if it was edited after the last build, the fetched copy wins. */
