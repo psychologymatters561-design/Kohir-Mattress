@@ -108,12 +108,15 @@ def main(sd):
            None, 'm')
     # Opening posters: frame 0 at full resolution and high quality. The page shows these on
     # landing (phones are ~1170 px wide, retina laptops ~2880) and hands over to the film
-    # frames once the visitor scrolls. Lanczos up plus a light luma-only sharpen.
+    # frames once the visitor scrolls. The live ones are AI upscales (see tools/upscale.py), so
+    # this plain lanczos version is only written when a poster is missing.
     hero = os.path.join(ROOT, 'assets', 'hero')
-    ff('-i', S['film'], '-frames:v', '1', '-vf', 'crop=1680:945:10:68,scale=2240:1260:flags=lanczos,unsharp=7:7:0.7:5:5:0',
-       '-c:v', 'libwebp', '-quality', '84', '-compression_level', '6', os.path.join(hero, 'poster-d.webp'))
-    ff('-i', S['night'], '-frames:v', '1', '-vf', 'scale=1080:1915:flags=lanczos,unsharp=7:7:0.75:5:5:0',
-       '-c:v', 'libwebp', '-quality', '86', '-compression_level', '6', os.path.join(hero, 'poster-m.webp'))
+    if not os.path.exists(os.path.join(hero, 'poster-d.webp')):
+        ff('-i', S['film'], '-frames:v', '1', '-vf', 'crop=1680:945:10:68,scale=2240:1260:flags=lanczos,unsharp=7:7:0.7:5:5:0',
+           '-c:v', 'libwebp', '-quality', '84', '-compression_level', '6', os.path.join(hero, 'poster-d.webp'))
+    if not os.path.exists(os.path.join(hero, 'poster-m.webp')):
+        ff('-i', S['night'], '-frames:v', '1', '-vf', 'scale=1080:1915:flags=lanczos,unsharp=7:7:0.75:5:5:0',
+           '-c:v', 'libwebp', '-quality', '86', '-compression_level', '6', os.path.join(hero, 'poster-m.webp'))
 
     # Loops for the parents section (4:5) and the final close (16:9).
     loop(S['parents'], 'crop=1080:1350:0:300,scale=720:900:flags=lanczos', os.path.join(vid, 'parents.mp4'), 'xfade')

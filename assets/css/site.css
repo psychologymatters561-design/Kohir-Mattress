@@ -571,3 +571,67 @@ html.co-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
+
+/* ================================================================ v5: cinematic luxury layer */
+/* Type with more contrast between headline and body, and more air between sections. */
+h2{font-size:clamp(2.6rem,5.6vw,5.3rem);line-height:.98;letter-spacing:-.022em}
+.section{padding:clamp(5.5rem,11vw,10rem) 0}
+.lede{font-size:clamp(1.12rem,1.55vw,1.32rem);line-height:1.55}
+.eyebrow::before{content:"";display:inline-block;vertical-align:middle;width:2rem;height:1px;background:currentColor;opacity:.55;margin-right:.75em;transform:translateY(-.12em)}
+.quote__own::before,.hero__settle .eyebrow::before{display:none}
+
+/* The film is the page: no header bar over it, and it hands over to the page in the page's own colours. */
+.nav[data-hero]::before{opacity:0}
+.nav[data-hero][data-tone=dark]{text-shadow:0 1px 14px rgba(8,10,26,.45)}
+.hero__floor,.hero__fade,.hero__grain{position:absolute;pointer-events:none}
+.hero__grain{inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero__fade{left:0;right:0;bottom:0;height:16vh;background:linear-gradient(0deg,var(--paper),rgba(251,247,239,0));opacity:0;transition:opacity .9s var(--ease)}
+.hero[data-tone=light] .hero__fade{opacity:1}
+/* Phones: the bottom of the night shot is an out-of-focus bed edge. It melts into night blue,
+   which is where the opening words sit, and the floor lifts away as the film moves on. */
+.hero__floor{left:0;right:0;bottom:0;height:54%;opacity:0;background:linear-gradient(0deg,var(--night) 0%,rgba(20,24,51,.97) 34%,rgba(20,24,51,.8) 58%,rgba(20,24,51,0) 100%)}
+@media (max-aspect-ratio:1/1){.hero__floor{opacity:var(--floor,1)}}
+
+/* Captions never sink into the footage: a soft pool of shade behind each line, invisible as a shape. */
+.band{isolation:isolate}
+.band--night::before{content:"";position:absolute;inset:-40% -28%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(10,12,30,.6),rgba(10,12,30,.3) 58%,rgba(10,12,30,0))}
+.band--night{text-shadow:0 2px 20px rgba(8,10,26,.85),0 1px 3px rgba(8,10,26,.55)}
+.band__kicker--gold{color:#E6C77C}
+.band__kicker{font-size:clamp(3.1rem,6.6vw,6.2rem)}
+.band__line{font-size:clamp(1.7rem,2.9vw,2.7rem)}
+.band--lab{background:rgba(16,19,44,.86)}
+.hero__settle h1{font-size:clamp(2.7rem,4.8vw,4.6rem);line-height:.98}
+
+/* ---------- the 7-night return ---------- */
+.seven{color:var(--ivory);overflow:hidden;isolation:isolate;background:radial-gradient(90% 55% at 50% 112%,rgba(233,165,143,.5),rgba(233,165,143,0) 70%),linear-gradient(180deg,#141833 0%,#1C2147 52%,#2E2B53 82%,#4A3D5E 100%)}
+.seven h2{color:var(--ivory);max-width:13em}
+.seven .lede{color:rgba(246,239,227,.8)}
+.seven .eyebrow{color:var(--gold)}
+.seven .demo{color:var(--gold);background:rgba(201,167,90,.1)}
+.nights{list-style:none;display:flex;justify-content:space-between;align-items:center;margin:clamp(2.6rem,5vw,4rem) 0 clamp(2rem,4vw,3rem);padding:0;position:relative}
+.nights::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,rgba(174,182,217,.25),rgba(230,199,124,.85))}
+.nights li{position:relative;width:clamp(28px,4.4vw,52px);aspect-ratio:1;border-radius:50%;--c:color-mix(in oklab,#AEB6D9 calc((1 - var(--t)) * 100%),#F0B860);background:radial-gradient(circle at 34% 30%,#fff 0%,var(--c) 42%,color-mix(in oklab,var(--c) 70%,#141833) 100%);box-shadow:0 0 calc(10px + var(--t) * 34px) color-mix(in oklab,var(--c) 70%,transparent)}
+.nights li span{position:absolute;top:calc(100% + .7rem);left:50%;transform:translateX(-50%);font:500 .74rem/1 var(--mono);letter-spacing:.08em;color:rgba(246,239,227,.6);white-space:nowrap}
+.nights li.is-key span{color:var(--gold)}
+.nights li.is-key{outline:1px solid rgba(230,199,124,.55);outline-offset:6px}
+.seven__steps{list-style:none;margin:clamp(2.6rem,5vw,3.6rem) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1.2rem,3vw,2.6rem)}
+.seven__steps li{border-top:1px solid rgba(246,239,227,.22);padding-top:1.3rem}
+.seven__n{font:500 .78rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:.9rem}
+.seven__steps h3{color:var(--ivory);font-size:clamp(1.55rem,2.3vw,2.05rem);line-height:1.08}
+.seven__steps p{color:rgba(246,239,227,.76);font-size:1rem}
+.seven__promise{margin-top:clamp(2.8rem,6vw,4.4rem);background:var(--paper);color:var(--ink);border-radius:var(--r-lg);padding:clamp(1.6rem,3.4vw,2.8rem);display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(1.2rem,3vw,3rem);align-items:start;box-shadow:0 40px 80px -40px rgba(0,0,0,.6)}
+.seven__promise h3{color:var(--kohir);font-size:clamp(1.8rem,2.8vw,2.5rem);line-height:1.04}
+.seven__promise p{margin:0}
+.seven__promise p + p{margin-top:.9rem}
+.seven__terms{font-size:.9rem;color:var(--ink-2);border-left:1px solid var(--line);padding-left:clamp(1rem,2.4vw,2rem)}
+.seven__terms a{color:var(--kohir)}
+.seven .cta-row{margin-top:2.2rem}
+@media (max-width:860px){
+  .seven__steps{grid-template-columns:1fr}
+  .seven__promise{grid-template-columns:1fr}
+  .seven__terms{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:1rem}
+}
+.quote__facts a{color:inherit;text-underline-offset:3px}
+html[lang^=te] .band__kicker,html[lang^=hi] .band__kicker{font-size:clamp(2.6rem,5.4vw,4.8rem)}
+html[lang^=te] .band__line,html[lang^=hi] .band__line{font-size:clamp(1.4rem,2.4vw,2.2rem)}
+html[lang^=te] .hero__settle h1,html[lang^=hi] .hero__settle h1{font-size:clamp(2rem,3.6vw,3.3rem);line-height:1.25}

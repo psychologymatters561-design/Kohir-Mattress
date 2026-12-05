@@ -36,8 +36,10 @@
   },
   "terms": {
     "trialNights": {
-      "value": null,
-      "confirm": true
+      "value": 7,
+      "confirm": true,
+      "demo": true,
+      "note": "v5: the page offers a 7-night return on standard sizes (section #seven, FAQ, refunds page). Sameer to confirm pickup cost, full refund, the night-3 WhatsApp check-in and the custom-size exclusion."
     },
     "delivery": {
       "value": "Free across Hyderabad and Secunderabad for most orders",
@@ -80,8 +82,9 @@
       "confirm": true
     },
     "returnPolicy": {
-      "value": null,
-      "confirm": true
+      "value": "7-night return on standard sizes; fix first, then free pickup and full refund; custom-cut sizes excluded",
+      "confirm": true,
+      "demo": true
     },
     "sameDayCutoff": {
       "value": null,

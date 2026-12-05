@@ -87,6 +87,8 @@ def prices(m):
 all_p = [p for m in data['models'] for p in prices(m)]
 faq = []
 for q, a in re.findall(r'<details><summary>(.*?)</summary><p>(.*?)</p></details>', page, re.S):
+    if 'class="demo"' in a:  # unconfirmed with Kohir yet: keep it off search results until it is
+        continue
     faq.append({'@type': 'Question', 'name': html.unescape(re.sub('<[^>]+>', '', q)),
                 'acceptedAnswer': {'@type': 'Answer', 'text': html.unescape(re.sub('<[^>]+>', '', a))}})
 

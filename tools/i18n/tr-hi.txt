@@ -383,3 +383,28 @@
 @A new home with a freshly made bed in the morning sun|सुबह की धूप में सजे बिस्तर वाला एक नया घर
 ~^(.+?) (\d+) mm, (.+?) (\d+) mm, (.+?) (\d+) mm$|$1 $2 mm, $3 $4 mm, $5 $6 mm
 ~^(Latex|Super-soft) (\d+) · HR foam (\d+) · Bonded (\d+) mm$|$1 $2 · HR फ़ोम $3 · बॉन्डेड $4 mm
+@7-night return on standard sizes|स्टैंडर्ड साइज़ पर 7 रातों में वापसी
+@The 7-night return|7 रातों में वापसी
+@Sleep on it for seven nights. Then decide.|सात रातें इस पर सोइए। फिर फ़ैसला कीजिए।
+@Nobody can judge a mattress in five minutes in a showroom. You judge it at 5:40 am, on your own bed. So take a week.|शोरूम में पाँच मिनट में कोई गद्दे को नहीं परख सकता। आप उसे परखते हैं सुबह 5:40 बजे, अपने ही बिस्तर पर। इसलिए एक हफ़्ता लीजिए।
+@Night 1|रात 1
+@Night 3|रात 3
+@Night 7|रात 7
+@It may feel firmer than your old bed.|यह आपके पुराने गद्दे से थोड़ा सख़्त लग सकता है।
+@That's your spine lying straight, maybe for the first time in years. Your body needs a few nights to get used to real support, so don't judge it on night one.|यह आपकी रीढ़ है जो सीधी लेटी है, शायद सालों में पहली बार। असली सपोर्ट की आदत पड़ने में शरीर को कुछ रातें लगती हैं, इसलिए पहली रात पर फ़ैसला मत कीजिए।
+@Notice when you wake up.|ध्यान दीजिए कि आप कब जागते हैं।
+@Before the alarm, or with it? We send you one WhatsApp message to ask, and help if anything feels off.|अलार्म से पहले, या उसके साथ? पूछने के लिए हम आपको एक WhatsApp मैसेज भेजते हैं, और कुछ ठीक न लगे तो मदद करते हैं।
+@Notice the first step out of bed.|बिस्तर से उतरते ही पहले क़दम पर ध्यान दीजिए।
+@That step is what you bought it for. By now, your back has decided.|आपने इसे उसी क़दम के लिए ख़रीदा है। अब तक आपकी पीठ फ़ैसला कर चुकी है।
+@Not right after seven nights? Send it back.|सात रातों के बाद भी ठीक नहीं लगा? वापस भेज दीजिए।
+@WhatsApp us before your seventh night is over. Tell us what's wrong and we'll try to put it right first. If you still want to return it, we collect it from your door and refund what you paid.|अपनी सातवीं रात ख़त्म होने से पहले हमें WhatsApp कीजिए। बताइए क्या ठीक नहीं है, हम पहले उसे ठीक करने की कोशिश करेंगे। फिर भी लौटाना चाहें, तो हम आपके दरवाज़े से इसे ले जाएँगे और आपने जो चुकाया वह लौटा देंगे।
+@Within 7 nights of delivery, for standard sizes. The mattress must come back clean and undamaged, so sleep on it with a sheet or protector. Custom-cut sizes are made for one bed, so they can't be returned.|डिलीवरी के 7 रातों के अंदर, स्टैंडर्ड साइज़ के लिए। गद्दा साफ़ और बिना नुक़सान के वापस आना चाहिए, इसलिए इस पर चादर या प्रोटेक्टर बिछाकर सोइए। कस्टम-कट साइज़ एक ही बिस्तर के लिए बनते हैं, इसलिए वे वापस नहीं होते।
+@Full return terms|वापसी की पूरी शर्तें
+@Sleep on it for 7 nights.|7 रातें इस पर सोइए।
+@Not right, send it back.|ठीक न लगे, तो वापस भेज दीजिए।
+@Can I return it if it doesn't suit me?|अगर यह मुझे सही न लगे, तो क्या इसे लौटाया जा सकता है?
+@Yes, within 7 nights of delivery, for standard sizes.|हाँ, डिलीवरी के 7 रातों के अंदर, स्टैंडर्ड साइज़ के लिए।
+@Sleep on it with a sheet or protector. If it isn't right, WhatsApp us before your seventh night is over. We'll try to put it right first, and if you still want to return it, we collect it and refund what you paid. Custom-cut sizes can't be returned, because they're made for one bed.|इस पर चादर या प्रोटेक्टर बिछाकर सोइए। अगर ठीक न लगे, तो अपनी सातवीं रात ख़त्म होने से पहले हमें WhatsApp कीजिए। हम पहले उसे ठीक करने की कोशिश करेंगे, और फिर भी लौटाना चाहें, तो हम इसे ले जाएँगे और आपने जो चुकाया वह लौटा देंगे। कस्टम-कट साइज़ वापस नहीं होते, क्योंकि वे एक ही बिस्तर के लिए बनते हैं।
+@Seven nights from now|आज से सात रातें बाद
+@You'll know the first time you get out of bed.|बिस्तर से पहली बार उतरते ही आपको पता चल जाएगा।
+@No dip. No stiff first step. Choose your size, sleep on it for seven nights on your own bed, and decide there.|कोई गड्ढा नहीं। कोई अकड़ा हुआ पहला क़दम नहीं। अपना साइज़ चुनिए, अपने ही बिस्तर पर सात रातें इस पर सोइए, और वहीं फ़ैसला कीजिए।

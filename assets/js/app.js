@@ -821,6 +821,16 @@
 
   function initMotion() {
     if (!gsap || !ST || REDUCE) return;
+    /* Telugu and Hindi fonts, and late images, change the page height after the trigger points were measured.
+       Measure again whenever the height settles, or text further down never fades in. */
+    if ('ResizeObserver' in window) {
+      var lastH = document.body.offsetHeight, rt = 0;
+      new ResizeObserver(function () {
+        var h = document.body.offsetHeight;
+        if (Math.abs(h - lastH) < 40) return;
+        lastH = h; clearTimeout(rt); rt = setTimeout(function () { ST.refresh(); }, 250);
+      }).observe(document.body);
+    }
     /* Research numbers count up once, the first time they come into view. */
     $$('[data-count]').forEach(function (el) {
       var to = parseFloat(el.getAttribute('data-count')), dp = (el.getAttribute('data-count').split('.')[1] || '').length, o = { v: 0 };
@@ -899,7 +909,7 @@
     var r = el.getAttribute('data-band').split(',').map(Number);
     return { el: el, a: r[0], b: r[1], o: -1, settle: el.classList.contains('hero__settle') };
   });
-  var chapters = $$('.hero__chapter'), fills = $$('.hero__fill'), hint = $('.hero__hint');
+  var chapters = $$('.hero__chapter'), fills = $$('.hero__fill'), hint = $('.hero__hint'), floor = $('.hero__floor');
   var H = { scene: null, tp: 0, dp: 0, running: false, visible: true, last: 0, tone: '' };
 
   function heroProgress() {
@@ -925,6 +935,8 @@
     if (fills[0]) fills[0].style.transform = 'scaleX(' + seg(p, 0, 0.38).toFixed(3) + ')';
     if (fills[1]) fills[1].style.transform = 'scaleX(' + seg(p, 0.38, 0.84).toFixed(3) + ')';
     if (hint) hint.style.visibility = p > 0.02 ? 'hidden' : '';
+    /* On phones the lower part of the opening frame is soft bed edge: a night floor holds the captions there, then lifts as the camera dives in. */
+    if (floor) { var f = (1 - seg(p, 0.2, 0.3)).toFixed(2); if (f !== H.floor) { H.floor = f; floor.style.setProperty('--floor', f); } }
     var tone = p >= 0.83 ? 'light' : 'dark';
     if (tone !== H.tone) { H.tone = tone; hero.setAttribute('data-tone', tone); }
   }
@@ -991,16 +1003,22 @@
 
   /* ------------------------------------------------------------ nav tone and the buy dock */
   var nav = $('.nav'), dock = $('#dock'), finalSec = $('#contact'), priceSec = $('#price');
-  var darkZones = [hero, $('#inside'), finalSec, $('.foot')].filter(Boolean);
+  var darkZones = [hero, $('#inside'), $('#seven'), finalSec, $('.foot')].filter(Boolean);
   var shell = { ticking: false };
   function onScrollShell() {
     shell.ticking = false;
-    var probe = navH() / 2, tone = 'light';
+    var probe = navH() / 2, tone = 'light', overFilm = false;
     for (var i = 0; i < darkZones.length; i++) {
       var r = darkZones[i].getBoundingClientRect();
-      if (r.top <= probe && r.bottom > probe) { tone = darkZones[i] === hero ? (heroProgress() >= 0.83 || REDUCE ? 'light' : 'dark') : 'dark'; break; }
+      if (r.top <= probe && r.bottom > probe) {
+        if (darkZones[i] === hero) { var hp = heroProgress(); tone = hp >= 0.83 || REDUCE ? 'light' : 'dark'; overFilm = !REDUCE; }
+        else tone = 'dark';
+        break;
+      }
     }
     if (nav.getAttribute('data-tone') !== tone) nav.setAttribute('data-tone', tone);
+    /* Over the film the bar has no background, so the film runs edge to edge instead of sitting under a header. */
+    if (nav.hasAttribute('data-hero') !== overFilm) nav.toggleAttribute('data-hero', overFilm);
     if (dock) {
       /* The dock steps aside where the page already shows a buy button: the price card and the close. */
       var vh = window.innerHeight, hb = hero.getBoundingClientRect().bottom;

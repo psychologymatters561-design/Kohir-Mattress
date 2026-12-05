@@ -383,3 +383,28 @@
 @A new home with a freshly made bed in the morning sun|ఉదయపు ఎండలో చక్కగా సర్దిన మంచంతో ఒక కొత్త ఇల్లు
 ~^(.+?) (\d+) mm, (.+?) (\d+) mm, (.+?) (\d+) mm$|$1 $2 mm, $3 $4 mm, $5 $6 mm
 ~^(Latex|Super-soft) (\d+) · HR foam (\d+) · Bonded (\d+) mm$|$1 $2 · HR ఫోమ్ $3 · బాండెడ్ $4 mm
+@7-night return on standard sizes|స్టాండర్డ్ సైజులకు 7 రాత్రుల రిటర్న్
+@The 7-night return|7 రాత్రుల రిటర్న్
+@Sleep on it for seven nights. Then decide.|ఏడు రాత్రులు దానిపై పడుకోండి. తర్వాత నిర్ణయించుకోండి.
+@Nobody can judge a mattress in five minutes in a showroom. You judge it at 5:40 am, on your own bed. So take a week.|షోరూమ్‌లో ఐదు నిమిషాల్లో ఎవరూ పరుపును అంచనా వేయలేరు. మీకు తెలిసేది ఉదయం 5:40కి, మీ సొంత మంచం మీద. అందుకే ఒక వారం తీసుకోండి.
+@Night 1|రాత్రి 1
+@Night 3|రాత్రి 3
+@Night 7|రాత్రి 7
+@It may feel firmer than your old bed.|మీ పాత పరుపు కంటే కొంచెం గట్టిగా అనిపించవచ్చు.
+@That's your spine lying straight, maybe for the first time in years. Your body needs a few nights to get used to real support, so don't judge it on night one.|అది మీ వెన్నెముక నిటారుగా ఉండటం, బహుశా ఏళ్ల తర్వాత మొదటిసారి. సరైన సపోర్ట్‌కు అలవాటు పడటానికి మీ శరీరానికి కొన్ని రాత్రులు పడుతుంది, అందుకే మొదటి రాత్రే నిర్ణయించకండి.
+@Notice when you wake up.|మీరు ఎప్పుడు మేల్కొంటున్నారో గమనించండి.
+@Before the alarm, or with it? We send you one WhatsApp message to ask, and help if anything feels off.|అలారం కంటే ముందా, అలారంతోనా? అడగడానికి మేము మీకు ఒక WhatsApp మెసేజ్ పంపుతాం, ఏదైనా సరిగ్గా అనిపించకపోతే సాయం చేస్తాం.
+@Notice the first step out of bed.|మంచం దిగగానే వేసే మొదటి అడుగును గమనించండి.
+@That step is what you bought it for. By now, your back has decided.|మీరు కొన్నది ఆ అడుగు కోసమే. ఈపాటికి మీ వెన్ను నిర్ణయించేసింది.
+@Not right after seven nights? Send it back.|ఏడు రాత్రుల తర్వాత సరిగ్గా లేదా? తిరిగి పంపేయండి.
+@WhatsApp us before your seventh night is over. Tell us what's wrong and we'll try to put it right first. If you still want to return it, we collect it from your door and refund what you paid.|మీ ఏడో రాత్రి ముగిసేలోపు మాకు WhatsApp చేయండి. ఏం సరిగ్గా లేదో చెప్పండి, ముందు దాన్ని సరిచేయడానికి ప్రయత్నిస్తాం. అయినా తిరిగి ఇవ్వాలనుకుంటే, మీ ఇంటి నుండే తీసుకెళ్లి, మీరు చెల్లించిన డబ్బు తిరిగి ఇస్తాం.
+@Within 7 nights of delivery, for standard sizes. The mattress must come back clean and undamaged, so sleep on it with a sheet or protector. Custom-cut sizes are made for one bed, so they can't be returned.|డెలివరీ అయిన 7 రాత్రుల్లోపు, స్టాండర్డ్ సైజులకు. పరుపు శుభ్రంగా, పాడవకుండా తిరిగి రావాలి, అందుకే బెడ్‌షీట్ లేదా ప్రొటెక్టర్ వేసి దానిపై పడుకోండి. కస్టమ్-కట్ సైజులు ఒక్క మంచం కోసమే తయారవుతాయి, అందుకే వాటిని తిరిగి తీసుకోలేం.
+@Full return terms|పూర్తి రిటర్న్ నియమాలు
+@Sleep on it for 7 nights.|7 రాత్రులు దానిపై పడుకోండి.
+@Not right, send it back.|సరిగ్గా లేకపోతే, తిరిగి పంపేయండి.
+@Can I return it if it doesn't suit me?|నాకు సరిపోకపోతే తిరిగి ఇవ్వొచ్చా?
+@Yes, within 7 nights of delivery, for standard sizes.|అవును, డెలివరీ అయిన 7 రాత్రుల్లోపు, స్టాండర్డ్ సైజులకు.
+@Sleep on it with a sheet or protector. If it isn't right, WhatsApp us before your seventh night is over. We'll try to put it right first, and if you still want to return it, we collect it and refund what you paid. Custom-cut sizes can't be returned, because they're made for one bed.|బెడ్‌షీట్ లేదా ప్రొటెక్టర్ వేసి దానిపై పడుకోండి. సరిగ్గా లేకపోతే, మీ ఏడో రాత్రి ముగిసేలోపు మాకు WhatsApp చేయండి. ముందు సరిచేయడానికి ప్రయత్నిస్తాం, అయినా తిరిగి ఇవ్వాలనుకుంటే, దాన్ని తీసుకెళ్లి మీరు చెల్లించిన డబ్బు తిరిగి ఇస్తాం. కస్టమ్-కట్ సైజులు ఒక్క మంచం కోసమే తయారవుతాయి, అందుకే వాటిని తిరిగి తీసుకోలేం.
+@Seven nights from now|ఇప్పటి నుండి ఏడు రాత్రుల తర్వాత
+@You'll know the first time you get out of bed.|మంచం దిగిన మొదటిసారే మీకు తెలిసిపోతుంది.
+@No dip. No stiff first step. Choose your size, sleep on it for seven nights on your own bed, and decide there.|గుంట లేదు. పట్టేసిన మొదటి అడుగు లేదు. మీ సైజ్ ఎంచుకోండి, మీ సొంత మంచం మీద ఏడు రాత్రులు దానిపై పడుకోండి, అక్కడే నిర్ణయించుకోండి.
